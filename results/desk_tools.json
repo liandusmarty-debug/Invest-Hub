@@ -1,0 +1,252 @@
+{
+  "spot": 48123.22,
+  "spot_time": "2026-12-10 11:35 UTC",
+  "panel_like_for_like": {
+    "sigma_daily": 0.03275373547898762,
+    "sigma_annual": 0.6257592376921292,
+    "T_days": 30,
+    "rows": [
+      {
+        "strike": 24100.0,
+        "moneyness": 0.5007977437918743,
+        "bs": 0.08198374334311298,
+        "bs_iv_annual": 0.6257592376921292,
+        "student_t3": 5.6046202188100995,
+        "student_t3_premium": 67.36258007095395,
+        "student_t3_iv_annual": 0.8511710472133934,
+        "historical": 2.037251848995405,
+        "historical_premium": 23.84946119707211,
+        "historical_iv_annual": 0.7786880885115879,
+        "merton": 0.5692611562585732,
+        "merton_premium": 5.9435858018356,
+        "merton_iv_annual": 0.7070586369256623
+      },
+      {
+        "strike": 28900.0,
+        "moneyness": 0.60054169276287,
+        "bs": 4.397886535175388,
+        "bs_iv_annual": 0.6257592376921292,
+        "student_t3": 19.08497641739594,
+        "student_t3_premium": 3.3395790829866936,
+        "student_t3_iv_annual": 0.7307357182711218,
+        "historical": 20.031468014147485,
+        "historical_premium": 3.554794184418091,
+        "historical_iv_annual": 0.7349783008551483,
+        "merton": 9.820020875002005,
+        "merton_premium": 1.2328954593209809,
+        "merton_iv_annual": 0.678081847874542
+      },
+      {
+        "strike": 33700.0,
+        "moneyness": 0.7002856417338656,
+        "bs": 63.500316438606205,
+        "bs_iv_annual": 0.6257592376921292,
+        "student_t3": 83.37263572549905,
+        "student_t3_premium": 0.31294835051894476,
+        "student_t3_iv_annual": 0.6542880029572276,
+        "historical": 100.91243568965578,
+        "historical_premium": 0.5891642963263122,
+        "historical_iv_annual": 0.6761856763283672,
+        "merton": 84.3201088972454,
+        "merton_premium": 0.3278691135148646,
+        "merton_iv_annual": 0.655538230977936
+      },
+      {
+        "strike": 38500.0,
+        "moneyness": 0.8000295907048613,
+        "bs": 394.7736427875252,
+        "bs_iv_annual": 0.6257592376921292,
+        "student_t3": 374.11297259314614,
+        "student_t3_premium": -0.05233548533912391,
+        "student_t3_iv_annual": 0.6165229302324172,
+        "historical": 408.65543073896544,
+        "historical_premium": 0.035163917868021644,
+        "historical_iv_annual": 0.6318487128652353,
+        "merton": 424.96745704098555,
+        "merton_premium": 0.07648386564072429,
+        "merton_iv_annual": 0.6388930633718269
+      },
+      {
+        "strike": 43300.0,
+        "moneyness": 0.899773539675857,
+        "bs": 1403.830818740933,
+        "bs_iv_annual": 0.6257592376921292,
+        "student_t3": 1296.1617417451068,
+        "student_t3_premium": -0.07669661867972977,
+        "student_t3_iv_annual": 0.6009632519498586,
+        "historical": 1320.3897129682373,
+        "historical_premium": -0.059438149283210784,
+        "historical_iv_annual": 0.6065742102330202,
+        "merton": 1409.6152407410877,
+        "merton_premium": 0.004120455202246243,
+        "merton_iv_annual": 0.6270816359556026
+      },
+      {
+        "strike": 48100.0,
+        "moneyness": 0.9995174886468527,
+        "bs": 3427.1424094016,
+        "bs_iv_annual": 0.6257592376921292,
+        "student_t3": 3287.285103496847,
+        "student_t3_premium": -0.040808723186140705,
+        "student_t3_iv_annual": 0.6002445907400268,
+        "historical": 3308.873362683478,
+        "historical_premium": -0.03450952210030067,
+        "historical_iv_annual": 0.6041824787044127,
+        "merton": 3389.039002861627,
+        "merton_premium": -0.011118127579246462,
+        "merton_iv_annual": 0.618807088328749
+      }
+    ]
+  },
+  "panel_today": {
+    "sigma_daily_har_forecast": 0.049350195818302925,
+    "sigma_annual": 0.9428341672671116,
+    "rows": [
+      {
+        "strike": 24100.0,
+        "moneyness": 0.5007977437918743,
+        "bs": 15.253404131487969,
+        "bs_iv_annual": 0.9428341672671116,
+        "har_lognormal_vol": 40.07410423545984,
+        "har_lognormal_vol_premium": 1.6272236603719104,
+        "har_lognormal_vol_iv_annual": 1.0591983258834492,
+        "historical": 42.72367580789287,
+        "historical_premium": 1.8009272841396338,
+        "historical_iv_annual": 1.068201697193671
+      },
+      {
+        "strike": 28900.0,
+        "moneyness": 0.60054169276287,
+        "bs": 114.58998903565339,
+        "bs_iv_annual": 0.9428341672671116,
+        "har_lognormal_vol": 158.8546743017564,
+        "har_lognormal_vol_premium": 0.38628754255601305,
+        "har_lognormal_vol_iv_annual": 0.9989428243176955,
+        "historical": 159.17939262721478,
+        "historical_premium": 0.38912128334079776,
+        "historical_iv_annual": 0.9993179468777266
+      },
+      {
+        "strike": 33700.0,
+        "moneyness": 0.7002856417338656,
+        "bs": 473.87336469103684,
+        "bs_iv_annual": 0.9428341672671116,
+        "har_lognormal_vol": 496.6440655582912,
+        "har_lognormal_vol_premium": 0.04805229110545328,
+        "har_lognormal_vol_iv_annual": 0.954600693992529,
+        "historical": 489.5951817816476,
+        "historical_premium": 0.03317725422457829,
+        "historical_iv_annual": 0.9509845905651351
+      },
+      {
+        "strike": 38500.0,
+        "moneyness": 0.8000295907048613,
+        "bs": 1329.8056181479405,
+        "bs_iv_annual": 0.9428341672671116,
+        "har_lognormal_vol": 1274.9594985058882,
+        "har_lognormal_vol_premium": -0.041243711782807946,
+        "har_lognormal_vol_iv_annual": 0.9269382171784704,
+        "historical": 1253.4265600488955,
+        "historical_premium": -0.057436257642993316,
+        "historical_iv_annual": 0.9206463395096525
+      },
+      {
+        "strike": 43300.0,
+        "moneyness": 0.899773539675857,
+        "bs": 2870.472611844669,
+        "bs_iv_annual": 0.9428341672671116,
+        "har_lognormal_vol": 2735.776668991339,
+        "har_lognormal_vol_premium": -0.046924657039932205,
+        "har_lognormal_vol_iv_annual": 0.9146744506403678,
+        "historical": 2703.0725103381733,
+        "historical_premium": -0.05831795810060636,
+        "historical_iv_annual": 0.907818762971643
+      },
+      {
+        "strike": 48100.0,
+        "moneyness": 0.9995174886468527,
+        "bs": 5160.760632083355,
+        "bs_iv_annual": 0.9428341672671116,
+        "har_lognormal_vol": 5018.210865133135,
+        "har_lognormal_vol_premium": -0.027621852109167455,
+        "har_lognormal_vol_iv_annual": 0.9166974816742399,
+        "historical": 4995.106014252713,
+        "historical_premium": -0.03209887643321452,
+        "historical_iv_annual": 0.912462398112826
+      }
+    ]
+  },
+  "greeks_atm_today": {
+    "delta": -0.44624621336431713,
+    "gamma": 3.0390616358466878e-05,
+    "vega_per_vol_point": 104197.90834829643
+  },
+  "kelly": {
+    "n_trades": 2603,
+    "mean": 0.002706258065839549,
+    "mean_lcb": 0.00178429377892981,
+    "conf": 0.1,
+    "normal_kelly": 2.229043113846538,
+    "normal_kelly_on_lcb": 1.469655762400051,
+    "tail_aware_kelly": 1.4625,
+    "growth_per_trade": 0.001312216896405525,
+    "note": "0 means the lower confidence bound of the edge is not positive: do not size up",
+    "rule": "long BTC on days after a close above its 200-day average, 2015 to 2026",
+    "ruin_odds_halving_500_days": {
+      "normal_kelly_capped_3x": 0.4135,
+      "tail_aware": 0.2195,
+      "half_tail_aware": 0.0305
+    }
+  },
+  "scorecard_rule": {
+    "n": 2603,
+    "mean": 0.002706258065839549,
+    "sharpe": 1.4838509209729338,
+    "sharpe_ci90": [
+      0.797679534695945,
+      2.166267562705073
+    ],
+    "normal_t_p": 3.806495250242212e-05,
+    "bootstrap_p": 0.0003333333333333333,
+    "verdict": "edge"
+  },
+  "scorecard_lucky": {
+    "strategies": 200,
+    "false_pass_rate_t_test": 0.015,
+    "false_pass_rate_bootstrap": 0.01
+  },
+  "quantum": {
+    "n_qubits": 5,
+    "bins": 32,
+    "threshold": -0.10536051565782628,
+    "empirical_probability": 0.01031873423526714,
+    "discretised_probability": 0.01031873423526714,
+    "oracle_calls_each": 13300,
+    "trials": 200,
+    "qae_rmse": 0.00034304031908290514,
+    "classical_rmse_same_calls": 0.0008282251009188842,
+    "classical_samples_for_qae_error": 86782,
+    "qiskit_matches_numpy": true
+  },
+  "game_validation": {
+    "hill_median": 3.373941693567402,
+    "calm_week_surprise": 0.4848585690515807,
+    "wild_week_surprise": 0.04521098459477562,
+    "falls_7pct_per_10y": 5.066666666666666,
+    "share_from_loaded_pile": 0.23684210526315788
+  },
+  "game": {
+    "sims": 60,
+    "years_each": 10,
+    "hill_median": 3.420535904162438,
+    "hill_range": [
+      3.0917767120090374,
+      3.874602277317114
+    ],
+    "kurtosis_median": 5.296760053789406,
+    "beyond_4sd_per_10y": 9.45,
+    "normal_expects_beyond_4sd_per_10y": 0.1596230588389241,
+    "cascades_per_10y": 9.2,
+    "share_7pct_falls_with_loaded_pile": 0.2540192926045016
+  }
+}

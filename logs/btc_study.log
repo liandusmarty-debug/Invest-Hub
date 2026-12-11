@@ -1,0 +1,118 @@
+{
+ "peaks": [
+  {
+   "peak_date": "2017-12-16",
+   "peak_price": 19187.78,
+   "fall_next_year": -0.834293493046095,
+   "max_ci_pos_90d_before": 0.5,
+   "first_ci_pos_ge_0.1_days_before": 90
+  },
+  {
+   "peak_date": "2019-06-26",
+   "peak_price": 12920.54,
+   "fall_next_year": -0.6252734018856797,
+   "max_ci_pos_90d_before": 0.17647058823529413,
+   "first_ci_pos_ge_0.1_days_before": 38
+  },
+  {
+   "peak_date": "2020-02-14",
+   "peak_price": 10364.04,
+   "fall_next_year": -0.5328395104611716,
+   "max_ci_pos_90d_before": 0.058823529411764705,
+   "first_ci_pos_ge_0.1_days_before": null
+  },
+  {
+   "peak_date": "2021-04-13",
+   "peak_price": 63564.48,
+   "fall_next_year": -0.5313958361651036,
+   "max_ci_pos_90d_before": 0.3235294117647059,
+   "first_ci_pos_ge_0.1_days_before": 86
+  },
+  {
+   "peak_date": "2021-11-08",
+   "peak_price": 67559.0,
+   "fall_next_year": -0.7266685415710712,
+   "max_ci_pos_90d_before": 0.058823529411764705,
+   "first_ci_pos_ge_0.1_days_before": null
+  },
+  {
+   "peak_date": "2025-10-06",
+   "peak_price": 124728.0,
+   "fall_next_year": -0.5307695946379322,
+   "max_ci_pos_90d_before": 0.058823529411764705,
+   "first_ci_pos_ge_0.1_days_before": null
+  },
+  {
+   "peak_date": "2026-09-21",
+   "peak_price": 86586.52,
+   "fall_next_year": -0.5030977108214998,
+   "max_ci_pos_90d_before": 0.058823529411764705,
+   "first_ci_pos_ge_0.1_days_before": null
+  }
+ ],
+ "precision": {
+  "base_rate_20pct_fall_within_120d": 0.36633663366336633,
+  "by_threshold": {
+   "0.1": {
+    "n_signal_weeks": 128,
+    "share_followed_by_20pct_fall": 0.3828125
+   },
+   "0.2": {
+    "n_signal_weeks": 85,
+    "share_followed_by_20pct_fall": 0.35294117647058826
+   },
+   "0.3": {
+    "n_signal_weeks": 56,
+    "share_followed_by_20pct_fall": 0.39285714285714285
+   }
+  },
+  "n_weeks": 606
+ },
+ "negative_bubble_check": {
+  "base_rate_30pct_rise_within_120d": 0.5198019801980198,
+  "n_weeks_ci_neg_ge_0.1": 32,
+  "share_followed_by_30pct_rise": 0.59375
+ },
+ "now": {
+  "lppls": {
+   "ci_pos": 0.0,
+   "ci_neg": 0.058823529411764705,
+   "tc_days_pos_median": NaN,
+   "tc_days_neg_median": 7.596119929453252
+  },
+  "superexp_180d": {
+   "window": 180,
+   "convexity": -0.1277925607674465,
+   "t_stat": -16.421655773790672
+  },
+  "superexp_365d": {
+   "window": 365,
+   "convexity": 0.03595549112580035,
+   "t_stat": 4.7959743585776895
+  },
+  "slowing_down": {
+   "ar1_now": 0.9853877282138271,
+   "kendall_tau_ar1": 0.5759036144578314,
+   "var_now": 0.028669548034358894,
+   "kendall_tau_var": 0.05914859437751004
+  },
+  "runup": {
+   "two_year_return": -0.5020774356427449,
+   "six_month_share_of_2y_log_move": 0.3989489492702457,
+   "vol_6m_over_vol_2y": 1.064069601133854,
+   "flag_100pct": false,
+   "flag_accelerating": false,
+   "flag_vol_rising": true
+  },
+  "peak_since_2025": {
+   "date": "2025-10-06",
+   "price": 124728.0
+  },
+  "drawdown_from_peak": -0.6141746841126291,
+  "low_dec_2026": {
+   "date": "2026-12-05",
+   "price": 43025.04
+  }
+ }
+}
+DONE

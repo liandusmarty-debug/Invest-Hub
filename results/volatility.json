@@ -1,0 +1,147 @@
+{
+  "forecaster": {
+    "train_days": 1461,
+    "test_days": 1439,
+    "coef": {
+      "const": -0.3141127030974714,
+      "daily": 0.47753495262962475,
+      "weekly": 0.3489558274746878,
+      "monthly": 0.08380428654212274
+    },
+    "resid_sd_log": 0.3377269135390965,
+    "models": {
+      "har_log": {
+        "mse_log": 0.15510629140522478,
+        "qlike": 0.2951441876660832,
+        "r2_log": 0.3376943026301986,
+        "z_excess_kurtosis": 3.26909008986887,
+        "share_beyond_4sd": 0.004172461752433936
+      },
+      "yesterday_rv": {
+        "mse_log": 0.2015356743357886,
+        "qlike": 0.49818238596424447,
+        "r2_log": 0.13944028880725723,
+        "z_excess_kurtosis": 4.126606972802398,
+        "share_beyond_4sd": 0.017385257301808066
+      },
+      "trailing_30d_std": {
+        "mse_log": 0.21284554131488853,
+        "qlike": 0.42219253613721464,
+        "r2_log": 0.09114702314479062,
+        "z_excess_kurtosis": 5.1182282957040695,
+        "share_beyond_4sd": 0.009735744089012517
+      }
+    },
+    "latest": {
+      "date": "2026-12-09",
+      "forecast_next_day_sigma": 0.048435825286759736,
+      "last_realized_sigma": 0.04092503117259596
+    }
+  },
+  "forecaster_gate": {
+    "gate": "Log-volatility forecaster scales signals",
+    "status": "PASS",
+    "rule": "beats trailing_30d_std out of sample on QLIKE and log MSE",
+    "evidence": {
+      "har_log": {
+        "qlike": 0.2951441876660832,
+        "mse_log": 0.15510629140522478
+      },
+      "yesterday_rv": {
+        "qlike": 0.49818238596424447,
+        "mse_log": 0.2015356743357886
+      },
+      "trailing_30d_std": {
+        "qlike": 0.42219253613721464,
+        "mse_log": 0.21284554131488853
+      }
+    }
+  },
+  "floor_backtest_vol7": {
+    "floor": {
+      "weeks": 570,
+      "mean_size": 0.24429623541808984,
+      "breach_2x": 0.07894736842105263,
+      "breach_3x": 0.02280701754385965,
+      "worst_loss_multiple": 8.628162510607773,
+      "calm_weeks": 103,
+      "calm_breach_2x": 0.08737864077669903,
+      "calm_breach_3x": 0.019417475728155338,
+      "realized_risk_vs_target": 1.1535088859204106
+    },
+    "no_floor": {
+      "weeks": 570,
+      "mean_size": 0.3661297169370386,
+      "breach_2x": 0.156140350877193,
+      "breach_3x": 0.07543859649122807,
+      "worst_loss_multiple": 14.53179928758962,
+      "calm_weeks": 103,
+      "calm_breach_2x": 0.36893203883495146,
+      "calm_breach_3x": 0.23300970873786409,
+      "realized_risk_vs_target": 1.8177928347607397
+    }
+  },
+  "floor_backtest_vol30": {
+    "floor": {
+      "weeks": 570,
+      "mean_size": 0.21741233032372564,
+      "breach_2x": 0.04736842105263158,
+      "breach_3x": 0.014035087719298246,
+      "worst_loss_multiple": 7.292985849272199,
+      "calm_weeks": 122,
+      "calm_breach_2x": 0.02459016393442623,
+      "calm_breach_3x": 0.0,
+      "realized_risk_vs_target": 0.9921050407875514
+    },
+    "no_floor": {
+      "weeks": 570,
+      "mean_size": 0.2899503970606391,
+      "breach_2x": 0.1,
+      "breach_3x": 0.042105263157894736,
+      "worst_loss_multiple": 7.9112671149502445,
+      "calm_weeks": 122,
+      "calm_breach_2x": 0.20491803278688525,
+      "calm_breach_3x": 0.09016393442622951,
+      "realized_risk_vs_target": 1.3036538277574679
+    }
+  },
+  "floor_gate": {
+    "gate": "Volatility floor in sizing",
+    "status": "PASS",
+    "rule": "cuts the share of calm weeks whose P&L breaches 2x the risk target",
+    "evidence": {
+      "no_floor": {
+        "weeks": 570,
+        "mean_size": 0.3661297169370386,
+        "breach_2x": 0.156140350877193,
+        "breach_3x": 0.07543859649122807,
+        "worst_loss_multiple": 14.53179928758962,
+        "calm_weeks": 103,
+        "calm_breach_2x": 0.36893203883495146,
+        "calm_breach_3x": 0.23300970873786409,
+        "realized_risk_vs_target": 1.8177928347607397
+      },
+      "floor": {
+        "weeks": 570,
+        "mean_size": 0.24429623541808984,
+        "breach_2x": 0.07894736842105263,
+        "breach_3x": 0.02280701754385965,
+        "worst_loss_multiple": 8.628162510607773,
+        "calm_weeks": 103,
+        "calm_breach_2x": 0.08737864077669903,
+        "calm_breach_3x": 0.019417475728155338,
+        "realized_risk_vs_target": 1.1535088859204106
+      }
+    }
+  },
+  "har_model": {
+    "coef": [
+      -0.3141127030974714,
+      0.47753495262962475,
+      0.3489558274746878,
+      0.08380428654212274
+    ],
+    "resid_sd": 0.3377269135390965
+  },
+  "long_run_median_daily_vol_since_2015": 0.0287242098400263
+}

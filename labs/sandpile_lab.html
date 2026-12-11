@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandpile criticality lab</title>
+<meta name="claude:search" content="An interactive sandpile simulation showing self-organized criticality: drop grains on a pile and watch how the same single grain sometimes does nothing and sometimes sets off a huge avalanche, with a live fragility meter and avalanche-size chart. A second panel shows a market version, where forced sellers with thresholds below the price turn the same small push into very different falls depending on crowding and liquidity. Like a physics lab bench crossed with a trading risk gauge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer with a working toy at the top
+   IDEA a physicist's sand table: a tray of grains, a counter, a ruler for avalanches
+   PICTURE the live sandpile, red cells one grain from toppling, avalanches flashing ink
+   COLOUR white ground, black ink, sand ochres for the pile, signal red for fragile cells and danger
+   TYPE Archivo wide 800 for titles and numbers, Archivo for text
+   LAYOUT laptop: pile left, readouts and controls right; phone: title, pile, readouts, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--rule:light-dark(#e3e3e3,#2a2a2a);--panel:light-dark(#f6f4ef,#181715);--red:light-dark(#e4002b,#ff4d63);--s0:light-dark(#f3ede1,#2a2620);--s1:light-dark(#e3cfa4,#5a4a2c);--s2:light-dark(#c4974d,#a8803e);--flash:light-dark(#111111,#ffffff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:112%;margin:0 0 8px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.01em;font-weight:800;font-stretch:108%;margin:0 0 10px;text-wrap:balance}
+.lede{max-width:66ch;color:var(--mute);margin:0}
+.top{border-top:6px solid var(--ink)}
+.lab{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:22px;align-items:start}
+.tray{position:relative;aspect-ratio:1;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px}
+.tray canvas{width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:3px}
+.big{font-size:clamp(40px,6vw,68px);font-weight:800;font-stretch:112%;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.k{color:var(--mute);font-size:14px;margin:0 0 4px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px 22px;margin:18px 0}
+.read b{display:block;font-size:26px;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums;line-height:1.1}
+.meter{height:14px;background:var(--rule);border-radius:7px;overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 15px/1 Archivo,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button:hover{background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+button.main:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:30px}
+.chips span{font-size:14px;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:14px;border:1px solid var(--rule)}
+.chips span.hot{border-color:var(--red);color:var(--red);font-weight:700}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.fig{position:relative;min-height:300px;border-top:1px solid var(--rule)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Archivo,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.mkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start}
+label{display:block;font-size:15px;font-weight:600;margin:14px 0 4px}
+label span{font-weight:400;color:var(--mute)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.ladder{min-height:380px}
+.out{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px;margin-top:14px}
+.btc{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:18px}
+.btc div{border-top:3px solid var(--ink);padding-top:10px}
+footer{color:var(--mute);font-size:14px}
+footer a{color:var(--ink)}
+@media(max-width:760px){.lab,.two,.mkt{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1>Sandpile criticality lab</h1>
+<p class="lede">One more grain usually does nothing. Sometimes it brings half the pile down. What decides it is how loaded the pile is, not how hard you push. Red cells sit one grain from toppling.</p>
+<div class="lab">
+<div class="tray"><canvas id="pile" width="64" height="64" aria-label="Sandpile grid: sand colours show height, red cells are one grain from toppling, black flashes are cells that just toppled" role="img"></canvas></div>
+<div>
+<p class="k">Damage the next single grain is expected to do</p>
+<div class="big" id="exp">0</div>
+<p class="note" id="expNote">cells toppled, averaged over 80 test drops on copies of this pile</p>
+<p class="k" style="margin-top:16px">Red cells: one grain from toppling</p>
+<div class="meter"><i id="redBar"></i></div>
+<p class="note" id="redTxt">0% of the pile</p>
+<div class="read">
+<div><span class="k">Last avalanche</span><b id="last">0</b><span class="k">cells toppled</span></div>
+<div><span class="k">Biggest so far</span><b id="max">0</b><span class="k">cells toppled</span></div>
+<div><span class="k">Grains dropped</span><b id="grains">0</b><span class="k">since reset</span></div>
+</div>
+<div class="btns">
+<button class="main" id="bOne">Drop one grain on the centre</button>
+<button id="bAuto">Auto-drop</button>
+<button id="bCrit">Jump to the critical state</button>
+<button id="bReset">Empty the tray</button>
+</div>
+<p class="k" style="margin-top:16px">Same grain, same spot: your last centre drops</p>
+<div class="chips" id="chips"><span>none yet</span></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="two">
+<div><h2>Avalanche sizes follow a power law</h2><p class="lede">Every avalanche since the last reset, counted by size. A straight falling line on these log scales is the power-law signature: no typical size, just ever-rarer giants.</p><div class="fig" id="f1"><svg id="s1"></svg></div></div>
+<div><h2>The same grain does more damage as the pile loads up</h2><p class="lede">Each dot is a check on this pile as it fills: the share of red cells against the expected damage of one grain. Damage sits near zero for a long time, then climbs steeply near the critical state.</p><div class="fig" id="f2"><svg id="s2"></svg></div></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>The market version: same push, different damage</h2>
+<p class="lede">Dots are traders who are forced to sell if the price falls to their level: stop losses, margin calls, liquidations. Each forced sale knocks the price down a little more. The branching number n is how many new forced sales one forced sale sets off. Below 1 the cascade dies out, after multiplying the push by about 1/(1 − n). Near 1 it runs.</p>
+<div class="mkt">
+<div>
+<label for="cr">How crowded the positions are <span id="crT"></span></label>
+<input type="range" id="cr" min="1" max="100" value="50">
+<label for="th">How thin the market is <span id="thT"></span></label>
+<input type="range" id="th" min="1" max="100" value="50">
+<label for="pu">Size of the push <span id="puT"></span></label>
+<input type="range" id="pu" min="1" max="30" value="5">
+<div class="chk"><input type="checkbox" id="cl"><label for="cl" style="margin:0">Bunch a fifth of the stops just under a round number, 2% below</label></div>
+<div class="btns"><button class="main" id="bPush">Push the price</button><button id="bMReset">Reset</button></div>
+<div class="out" aria-live="polite">
+<p class="k">Branching number n</p><div class="big" id="nOut" style="font-size:44px">0.50</div>
+<p id="mOut" style="margin:10px 0 0;font-size:17px"></p>
+</div>
+</div>
+<div class="fig ladder" id="f3"><svg id="s3" aria-label="Price ladder: traders' forced-selling levels below the current price and how far the price fell" role="img"></svg></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Bitcoin's reading</h2>
+<p class="lede" id="btcLede">From our InvestHub study of Bitstamp 1-minute data.</p>
+<div class="btc" id="btc"></div>
+<p class="note" id="btcNote"></p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>The sandpile is the Bak, Tang and Wiesenfeld model (1987): each cell holds 0 to 3 grains; a cell with 4 topples, passing one grain to each neighbour, and grains fall off the edges. Driven slowly, the pile organises itself into a critical state where avalanches of every size happen. The market panel is a toy with made-up traders, built to show the mechanism, not to price anything. Research, not financial advice.</p>
+<p>Read more: <a href="https://doi.org/10.1103/PhysRevLett.59.381">Bak, Tang and Wiesenfeld (1987)</a> · <a href="https://arxiv.org/abs/1201.3572">Filimonov and Sornette (2012), reflexivity and branching in markets</a></p>
+</footer>
+
+<script>
+window.BTC_DATA = {
+  lede: "From our InvestHub study of Bitstamp 1-minute data, February 2019 to 9 December 2026 (07:59 UTC).",
+  cards: [
+    { k: "Aftershock intensity n, last 14 days", v: "0.87", note: "94th percentile since 2019. Big moves are setting off big moves: a typical shock now arrives with a cluster of about 7 big moves (1/(1 − n)), and the excitement fades with a half-life of about 18 minutes." },
+    { k: "Volatility, last 7 days", v: "7.2% a day", note: "In the wildest fifth of weeks since 2019. After weeks like this a 10% fall followed within 7 days 30% of the time, but moves beyond twice what volatility implied were rare (4%)." },
+    { k: "What the back-test found", v: "Calm hides it", note: "After the calmest fifth of weeks, the next week's biggest move topped twice what volatility implied 24% of the time, against 4% after the wildest. High n described the shaking already under way; it did not warn of extra damage ahead." }
+  ],
+  note: "Price data alone can't see how loaded the pile is. The load sits in positioning: open interest, funding rates, liquidation levels near the price and options dealers' gamma. Those are the next feeds to add. Research, not financial advice."
+};
+</script>
+<script>
+{
+const N = 64, NN = N * N;
+const BTC = window.BTC_DATA || null;
+const css = () => getComputedStyle(document.documentElement);
+let h = new Int8Array(NN), flashT = new Float32Array(NN), stack = new Int32Array(NN * 8);
+let grains = 0, maxAv = 0, lastAv = 0, sizes = [], traj = [], chips = [], auto = false, sinceCheck = 0;
+const cvs = document.getElementById('pile'), ctx = cvs.getContext('2d');
+const img = ctx.createImageData(N, N);
+
+function relax(g, start, mark) {
+  let top = 0, size = 0;
+  if (g[start] < 4) return 0;
+  stack[top++] = start;
+  while (top > 0) {
+    const k = stack[--top], x = (k / N) | 0, y = k % N;
+    while (g[k] >= 4) {
+      g[k] -= 4; size++;
+      if (mark) flashT[k] = 1;
+      if (x > 0) { const q = k - N; if (++g[q] === 4) stack[top++] = q; }
+      if (x < N - 1) { const q = k + N; if (++g[q] === 4) stack[top++] = q; }
+      if (y > 0) { const q = k - 1; if (++g[q] === 4) stack[top++] = q; }
+      if (y < N - 1) { const q = k + 1; if (++g[q] === 4) stack[top++] = q; }
+    }
+  }
+  return size;
+}
+function drop(k, mark) { h[k]++; grains++; const s = relax(h, k, mark); lastAv = s; if (s > maxAv) maxAv = s; sizes.push(s); return s; }
+function testDamage(n) {
+  let tot = 0; const g = new Int8Array(NN);
+  for (let i = 0; i < n; i++) { g.set(h); const k = (Math.random() * NN) | 0; g[k]++; tot += relax(g, k, false); }
+  return tot / n;
+}
+function redShare() { let c = 0; for (let i = 0; i < NN; i++) if (h[i] === 3) c++; return c / NN; }
+function hex(s) { const v = s.trim(); const m = v.match(/^#([0-9a-f]{6})$/i); if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; } const r = v.match(/\d+/g); return r ? r.slice(0, 3).map(Number) : [0, 0, 0]; }
+function colours() { const c = css(); const probe = document.createElement('i'); document.body.appendChild(probe); const get = n => { probe.style.color = `var(${n})`; return hex(getComputedStyle(probe).color); }; const out = { s0: get('--s0'), s1: get('--s1'), s2: get('--s2'), red: get('--red'), flash: get('--flash') }; probe.remove(); return out; }
+let pal = null;
+function paint() {
+  if (!pal) pal = colours();
+  const d = img.data;
+  for (let i = 0; i < NN; i++) {
+    const v = h[i], f = flashT[i];
+    let c = v === 0 ? pal.s0 : v === 1 ? pal.s1 : v === 2 ? pal.s2 : pal.red;
+    if (f > 0) { c = c.map((x, j) => Math.round(x + (pal.flash[j] - x) * f)); flashT[i] = Math.max(0, f - 0.08); }
+    d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+const $ = id => document.getElementById(id);
+const fmt = n => n >= 100 ? Math.round(n).toLocaleString() : n >= 10 ? n.toFixed(0) : n.toFixed(1);
+function check() { const red = redShare(), dmg = testDamage(80); traj.push([red, dmg]); if (traj.length > 400) traj.shift(); $('exp').textContent = fmt(dmg); $('redBar').style.width = (red * 100).toFixed(1) + '%'; $('redTxt').textContent = (red * 100).toFixed(1) + '% of the pile'; drawTraj(); }
+function readouts() { $('last').textContent = lastAv.toLocaleString(); $('max').textContent = maxAv.toLocaleString(); $('grains').textContent = grains.toLocaleString(); }
+function centreDrop() { const s = drop((N >> 1) * N + (N >> 1), true); chips.unshift(s); chips = chips.slice(0, 12); $('chips').innerHTML = chips.map(v => `<span class="${v > 100 ? 'hot' : ''}">${v.toLocaleString()}</span>`).join(''); readouts(); check(); drawSizes(); }
+function toCritical() { for (let i = 0; i < 9000; i++) { const k = (Math.random() * NN) | 0; h[k]++; relax(h, k, false); } grains += 9000; check(); readouts(); drawSizes(); }
+function reset() { h.fill(0); flashT.fill(0); grains = 0; maxAv = 0; lastAv = 0; sizes = []; traj = []; chips = []; $('chips').innerHTML = '<span>none yet</span>'; check(); readouts(); drawSizes(); }
+
+function axes(s, W, H, m, xl, yl, xt, yt, xs, ys) {
+  let o = `<line x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}" stroke="currentColor" opacity=".35"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}" stroke="currentColor" opacity=".35"/>`;
+  xt.forEach(v => { const x = xs(v); o += `<text x="${x}" y="${H - m.b + 18}" text-anchor="middle">${v.l}</text>`; });
+  yt.forEach(v => { const y = ys(v); o += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".08"/><text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${v.l}</text>`; });
+  o += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">${xl}</text><text transform="translate(12 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${yl}</text>`;
+  return o;
+}
+function drawSizes() {
+  const s = $('s1'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const m = { l: 52, r: 14, t: 14, b: 44 };
+  const nz = sizes.filter(v => v > 0); const maxS = Math.max(10, ...nz.slice(-20000));
+  const edges = []; for (let e = 1; e <= maxS * 1.6; e *= 1.6) edges.push(Math.round(e)); const ed = [...new Set(edges)];
+  const cnt = new Array(ed.length - 1).fill(0); nz.forEach(v => { for (let i = 0; i < ed.length - 1; i++) if (v >= ed[i] && v < ed[i + 1]) { cnt[i]++; break; } });
+  const dens = cnt.map((c, i) => [Math.sqrt(ed[i] * ed[i + 1]), c / (ed[i + 1] - ed[i]) / Math.max(1, nz.length)]).filter(p => p[1] > 0);
+  const xmax = Math.log10(Math.max(100, maxS * 1.6)), ymin = dens.length ? Math.floor(Math.log10(Math.min(...dens.map(p => p[1])))) : -6;
+  const xs = v => m.l + (Math.log10(v.v) / xmax) * (W - m.l - m.r), ys = v => m.t + (0 - Math.log10(v.v)) / (0 - ymin) * (H - m.t - m.b);
+  const xt = [1, 10, 100, 1000, 10000].filter(v => Math.log10(v) <= xmax).map(v => ({ v, l: v.toLocaleString() }));
+  const yt = []; for (let e = 0; e >= ymin; e -= 2) yt.push({ v: 10 ** e, l: e === 0 ? '1' : '10^' + e });
+  let o = axes(s, W, H, m, 'Avalanche size (cells toppled)', 'Share per size', xt, yt, xs, ys);
+  o += dens.map(p => `<circle cx="${xs({ v: p[0] })}" cy="${ys({ v: p[1] })}" r="4" fill="var(--ink)"/>`).join('');
+  if (!dens.length) o += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Drop grains or jump to the critical state</text>`;
+  else o += `<text x="${W - m.r}" y="${m.t + 12}" text-anchor="end">${nz.length.toLocaleString()} avalanches, ${(100 * (sizes.length - nz.length) / Math.max(1, sizes.length)).toFixed(0)}% of grains caused none</text>`;
+  s.innerHTML = o;
+}
+function drawTraj() {
+  const s = $('s2'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const m = { l: 52, r: 14, t: 14, b: 44 };
+  const ymax = Math.max(10, ...traj.map(p => p[1])) * 1.1;
+  const xs = v => m.l + (v.v / 0.5) * (W - m.l - m.r), ys = v => H - m.b - (Math.log10(1 + v.v) / Math.log10(1 + ymax)) * (H - m.t - m.b);
+  const xt = [0, 0.1, 0.2, 0.3, 0.4, 0.5].map(v => ({ v, l: (v * 100) + '%' }));
+  const yt = [0, 1, 10, 100, 1000].filter(v => v <= ymax).map(v => ({ v, l: v.toLocaleString() }));
+  let o = axes(s, W, H, m, 'Share of red cells', 'Expected damage of one grain', xt, yt, xs, ys);
+  o += traj.map((p, i) => `<circle cx="${xs({ v: p[0] })}" cy="${ys({ v: p[1] })}" r="${i === traj.length - 1 ? 6 : 3}" fill="${i === traj.length - 1 ? 'var(--red)' : 'var(--ink)'}" opacity="${i === traj.length - 1 ? 1 : 0.45}"/>`).join('');
+  if (traj.length < 3) o += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Press Auto-drop from an empty tray to watch it load up</text>`;
+  s.innerHTML = o;
+}
+
+let last = 0;
+function loop(ts) {
+  if (auto) {
+    const per = 6;
+    for (let i = 0; i < per; i++) drop((Math.random() * NN) | 0, true);
+    sinceCheck += per;
+    if (sinceCheck >= 60) { sinceCheck = 0; check(); drawSizes(); }
+    readouts();
+  }
+  paint();
+  requestAnimationFrame(loop);
+}
+$('bOne').addEventListener('click', centreDrop);
+$('bAuto').addEventListener('click', () => { auto = !auto; $('bAuto').textContent = auto ? 'Pause' : 'Auto-drop'; });
+$('bCrit').addEventListener('click', toCritical);
+$('bReset').addEventListener('click', reset);
+const roA = new ResizeObserver(() => { drawSizes(); drawTraj(); drawLadder(); });
+['f1', 'f2', 'f3'].forEach(id => roA.observe($(id)));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { pal = null; });
+new MutationObserver(() => { pal = null; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- market cascade ---------- */
+const NT = 1500;
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+let thr = [], hitUpTo = 0, fall = 0, anim = null;
+function build() {
+  seed = 7; const clustered = $('cl').checked; const k = clustered ? Math.round(NT * 0.2) : 0;
+  thr = [];
+  for (let i = 0; i < NT - k; i++) thr.push({ d: -Math.log(1 - rnd()) * 20, x: rnd() });
+  for (let i = 0; i < k; i++) { const u1 = rnd(), u2 = rnd(); thr.push({ d: Math.max(0, 2 + 0.08 * Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283 * u2)), x: rnd() }); }
+  thr.sort((a, b) => a.d - b.d);
+}
+function params() {
+  const cr = +$('cr').value / 100, th = +$('th').value / 100, push = +$('pu').value / 10;
+  const n = Math.min(1.3, 1.6 * cr * th * 2.5 * 0.5);
+  const background = $('cl').checked ? NT * 0.8 : NT; const density0 = background / 20;
+  return { n, kappa: n / density0, push, cr, th };
+}
+function cascade(p) {
+  let move = p.push, done = 0;
+  for (let it = 0; it < 5000; it++) {
+    let hit = done; while (hit < thr.length && thr[hit].d <= move) hit++;
+    if (hit === done) break; done = hit; move = p.push + p.kappa * done; if (move > 25) { move = 25; break; }
+  }
+  return { move, done };
+}
+function labels() {
+  const p = params();
+  $('crT').textContent = p.cr < .34 ? '(spread out)' : p.cr < .67 ? '(normal)' : '(crowded)';
+  $('thT').textContent = p.th < .34 ? '(deep market)' : p.th < .67 ? '(normal)' : '(thin market)';
+  $('puT').textContent = `(${p.push.toFixed(1)}%)`;
+  $('nOut').textContent = p.n.toFixed(2);
+  $('nOut').style.color = p.n >= 0.9 ? 'var(--red)' : '';
+}
+function report(res, p) {
+  const mult = res.move / p.push;
+  $('mOut').textContent = `A ${p.push.toFixed(1)}% push became a ${res.move >= 25 ? '25%+' : res.move.toFixed(1) + '%'} fall: ${mult >= 10 ? Math.round(mult) : mult.toFixed(1)}× the push, with ${res.done.toLocaleString()} of ${NT.toLocaleString()} traders forced to sell. ${p.n < 1 ? `Rule of thumb 1/(1 − n) = ${(1 / (1 - p.n)).toFixed(1)}×.` : 'With n at 1 or more the cascade only stops when it runs out of sellers.'}`;
+}
+function drawLadder() {
+  const s = $('s3'); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const m = { l: 56, r: 16, t: 24, b: 30 }, maxD = 12;
+  const ys = d => m.t + (Math.min(d, maxD) / maxD) * (H - m.t - m.b);
+  let o = '';
+  for (let d = 0; d <= maxD; d += 2) o += `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(d)}" y2="${ys(d)}" stroke="currentColor" opacity=".08"/><text x="${m.l - 8}" y="${ys(d) + 4}" text-anchor="end">−${d}%</text>`;
+  o += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${Math.max(0, ys(fall) - m.t)}" fill="var(--red)" opacity=".10"/>`;
+  thr.forEach((t, i) => { if (t.d > maxD) return; const x = m.l + 6 + t.x * (W - m.l - m.r - 12); o += `<circle cx="${x.toFixed(1)}" cy="${ys(t.d).toFixed(1)}" r="2.4" fill="${i < hitUpTo ? 'var(--red)' : 'var(--ink)'}" opacity="${i < hitUpTo ? 0.95 : 0.35}"/>`; });
+  o += `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(fall)}" y2="${ys(fall)}" stroke="var(--red)" stroke-width="3"/><text x="${W - m.r}" y="${ys(fall) - 6}" text-anchor="end" style="fill:var(--ink);font-weight:700">Price ${fall > 0 ? '−' + fall.toFixed(1) + '%' : 'now'}</text>`;
+  o += `<text x="${m.l}" y="${m.t - 8}">Forced-selling levels below the price (dots)</text>`;
+  s.innerHTML = o;
+}
+function push() {
+  build(); const p = params(); const res = cascade(p);
+  if (anim) cancelAnimationFrame(anim);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; const t0 = performance.now(), dur = reduce ? 1 : 1400;
+  const step = now => { const f = Math.min(1, (now - t0) / dur), e = 1 - (1 - f) ** 3; fall = res.move * e; hitUpTo = 0; while (hitUpTo < thr.length && thr[hitUpTo].d <= fall) hitUpTo++; drawLadder(); if (f < 1) anim = requestAnimationFrame(step); else report(res, p); };
+  anim = requestAnimationFrame(step);
+}
+function mreset() { if (anim) cancelAnimationFrame(anim); build(); fall = 0; hitUpTo = 0; drawLadder(); labels(); $('mOut').textContent = 'Set the sliders, then push the price.'; }
+['cr', 'th', 'pu', 'cl'].forEach(id => $(id).addEventListener('input', () => { labels(); if (id === 'cl') mreset(); }));
+$('bPush').addEventListener('click', push);
+$('bMReset').addEventListener('click', mreset);
+
+/* ---------- Bitcoin card ---------- */
+function btcCard() {
+  const b = window.BTC_DATA; if (!b) { $('btc').innerHTML = '<div><p class="note">No reading loaded.</p></div>'; return; }
+  const cards = b.cards.map(c => `<div><p class="k"></p><b class="big" style="font-size:40px"></b><p class="note"></p></div>`).join('');
+  $('btc').innerHTML = cards;
+  [...$('btc').children].forEach((el, i) => { const c = b.cards[i]; el.querySelector('.k').textContent = c.k; el.querySelector('b').textContent = c.v; el.querySelector('.note').textContent = c.note; });
+  $('btcLede').textContent = b.lede; $('btcNote').textContent = b.note;
+}
+
+/* start mid-use: a pile already near the critical state, a few centre drops, a pushed market */
+for (let i = 0; i < 12000; i++) { const k = (Math.random() * NN) | 0; h[k]++; relax(h, k, false); }
+grains = 12000;
+for (let i = 0; i < 4000; i++) { const k = (Math.random() * NN) | 0; drop(k, false); }
+for (let i = 0; i < 6; i++) { const s = drop((N >> 1) * N + (N >> 1), false); chips.unshift(s); }
+$('chips').innerHTML = chips.map(v => `<span class="${v > 100 ? 'hot' : ''}">${v.toLocaleString()}</span>`).join('');
+for (let r = 0; r < 12; r++) { traj.push([0, 0]); }
+traj = [];
+{ const g = new Int8Array(NN); const save = h.slice(); h.fill(0); for (let i = 0; i < 9000; i++) { const k = (Math.random() * NN) | 0; h[k]++; relax(h, k, false); if (i % 300 === 0) traj.push([redShare(), testDamage(30)]); } h.set(save); }
+readouts(); check(); drawSizes(); labels(); build(); btcCard();
+{ const p = params(); const res = cascade(p); fall = res.move; hitUpTo = res.done; drawLadder(); report(res, p); }
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

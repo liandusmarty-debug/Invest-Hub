@@ -1,0 +1,8 @@
+{
+  "name": "investhub-terminal-modules",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "InvestHub modules for the browser terminal, Simmer Mode, the Greeks Desk and Little Big Short",
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

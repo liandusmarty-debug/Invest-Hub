@@ -1,0 +1,256 @@
+{
+  "asset": "BTC/USD (Bitstamp)",
+  "data_from": "2013-01-01",
+  "data_to": "2026-12-10",
+  "last_close": 48123.22,
+  "daily_vol": 0.035347187919823705,
+  "hill": {
+    "n": 4362,
+    "by_frac": [
+      {
+        "frac": 0.01,
+        "k": 44,
+        "left": 3.4801512408651676,
+        "right": 4.3013396370381605,
+        "abs": 3.770999723602874
+      },
+      {
+        "frac": 0.02,
+        "k": 87,
+        "left": 4.226659790252593,
+        "right": 4.4826662003168405,
+        "abs": 4.103631193882782
+      },
+      {
+        "frac": 0.03,
+        "k": 131,
+        "left": 3.9701864350856,
+        "right": 4.702142231659335,
+        "abs": 3.962472153033019
+      },
+      {
+        "frac": 0.05,
+        "k": 218,
+        "left": 2.7584519496296647,
+        "right": 3.4566837552223015,
+        "abs": 3.0923515806504454
+      },
+      {
+        "frac": 0.075,
+        "k": 327,
+        "left": 2.757215654520354,
+        "right": 2.928740172909527,
+        "abs": 2.87730148724918
+      },
+      {
+        "frac": 0.1,
+        "k": 436,
+        "left": 2.6746822084663275,
+        "right": 2.6020800876017156,
+        "abs": 2.583856764313598
+      }
+    ],
+    "abs_5pct": 3.0923515806504454,
+    "abs_5pct_ci90": [
+      2.815769215223256,
+      3.4196205224532736
+    ]
+  },
+  "tail_table": {
+    "n": 4362,
+    "rows": [
+      {
+        "k": 3,
+        "observed": 78,
+        "normal_expected": 11.776510427940934,
+        "ratio_obs_to_normal": 6.623354216622379,
+        "student_t_expected": 60.78516046907344
+      },
+      {
+        "k": 4,
+        "observed": 26,
+        "normal_expected": 0.2762999137521377,
+        "ratio_obs_to_normal": 94.10064464704828,
+        "student_t_expected": 26.53092732777847
+      },
+      {
+        "k": 5,
+        "observed": 8,
+        "normal_expected": 0.002500748313074082,
+        "ratio_obs_to_normal": 3199.0424458852804,
+        "student_t_expected": 13.69843543836901
+      },
+      {
+        "k": 6,
+        "observed": 3,
+        "normal_expected": 8.606990615308848e-06,
+        "ratio_obs_to_normal": 348553.88301040337,
+        "student_t_expected": 7.920931015684874
+      }
+    ]
+  },
+  "normal_vs_t3": [
+    {
+      "k": 2,
+      "normal": 0.04550026389635839,
+      "student_t": 0.04051932635383402,
+      "ratio": 0.8905294801394983
+    },
+    {
+      "k": 3,
+      "normal": 0.0026997960632601866,
+      "student_t": 0.013846832988859045,
+      "ratio": 5.128844055035052
+    },
+    {
+      "k": 4,
+      "normal": 6.334248366623973e-05,
+      "student_t": 0.006165373138837158,
+      "ratio": 97.3339342253038
+    },
+    {
+      "k": 5,
+      "normal": 5.733031437583866e-07,
+      "student_t": 0.0032390370765444177,
+      "ratio": 5649.780769228575
+    },
+    {
+      "k": 6,
+      "normal": 1.973175290075389e-09,
+      "student_t": 0.0019012746601963716,
+      "ratio": 963560.9516089823
+    }
+  ],
+  "big_down_days": [
+    {
+      "drop": 0.1,
+      "observed_days": 45,
+      "normal_expected_days": 5.637574609097274
+    },
+    {
+      "drop": 0.15,
+      "observed_days": 8,
+      "normal_expected_days": 0.007964255221881692
+    },
+    {
+      "drop": 0.2,
+      "observed_days": 2,
+      "normal_expected_days": 4.83844048947369e-07
+    }
+  ],
+  "peaks": [
+    {
+      "peak_date": "2017-12-16",
+      "peak_price": 19187.78,
+      "fall_next_year": -0.834293493046095,
+      "max_ci_pos_90d_before": 0.5,
+      "first_ci_pos_ge_0.1_days_before": 90
+    },
+    {
+      "peak_date": "2019-06-26",
+      "peak_price": 12920.54,
+      "fall_next_year": -0.6252734018856797,
+      "max_ci_pos_90d_before": 0.17647058823529413,
+      "first_ci_pos_ge_0.1_days_before": 38
+    },
+    {
+      "peak_date": "2020-02-14",
+      "peak_price": 10364.04,
+      "fall_next_year": -0.5328395104611716,
+      "max_ci_pos_90d_before": 0.058823529411764705,
+      "first_ci_pos_ge_0.1_days_before": null
+    },
+    {
+      "peak_date": "2021-04-13",
+      "peak_price": 63564.48,
+      "fall_next_year": -0.5313958361651036,
+      "max_ci_pos_90d_before": 0.3235294117647059,
+      "first_ci_pos_ge_0.1_days_before": 86
+    },
+    {
+      "peak_date": "2021-11-08",
+      "peak_price": 67559.0,
+      "fall_next_year": -0.7266685415710712,
+      "max_ci_pos_90d_before": 0.058823529411764705,
+      "first_ci_pos_ge_0.1_days_before": null
+    },
+    {
+      "peak_date": "2025-10-06",
+      "peak_price": 124728.0,
+      "fall_next_year": -0.5307695946379322,
+      "max_ci_pos_90d_before": 0.058823529411764705,
+      "first_ci_pos_ge_0.1_days_before": null
+    },
+    {
+      "peak_date": "2026-09-21",
+      "peak_price": 86586.52,
+      "fall_next_year": -0.5030977108214998,
+      "max_ci_pos_90d_before": 0.058823529411764705,
+      "first_ci_pos_ge_0.1_days_before": null
+    }
+  ],
+  "precision": {
+    "base_rate_20pct_fall_within_120d": 0.36633663366336633,
+    "by_threshold": {
+      "0.1": {
+        "n_signal_weeks": 128,
+        "share_followed_by_20pct_fall": 0.3828125
+      },
+      "0.2": {
+        "n_signal_weeks": 85,
+        "share_followed_by_20pct_fall": 0.35294117647058826
+      },
+      "0.3": {
+        "n_signal_weeks": 56,
+        "share_followed_by_20pct_fall": 0.39285714285714285
+      }
+    },
+    "n_weeks": 606
+  },
+  "negative_bubble_check": {
+    "base_rate_30pct_rise_within_120d": 0.5198019801980198,
+    "n_weeks_ci_neg_ge_0.1": 32,
+    "share_followed_by_30pct_rise": 0.59375
+  },
+  "now": {
+    "lppls": {
+      "ci_pos": 0.0,
+      "ci_neg": 0.058823529411764705,
+      "tc_days_pos_median": NaN,
+      "tc_days_neg_median": 7.596119929453252
+    },
+    "superexp_180d": {
+      "window": 180,
+      "convexity": -0.1277925607674465,
+      "t_stat": -16.421655773790672
+    },
+    "superexp_365d": {
+      "window": 365,
+      "convexity": 0.03595549112580035,
+      "t_stat": 4.7959743585776895
+    },
+    "slowing_down": {
+      "ar1_now": 0.9853877282138271,
+      "kendall_tau_ar1": 0.5759036144578314,
+      "var_now": 0.028669548034358894,
+      "kendall_tau_var": 0.05914859437751004
+    },
+    "runup": {
+      "two_year_return": -0.5020774356427449,
+      "six_month_share_of_2y_log_move": 0.3989489492702457,
+      "vol_6m_over_vol_2y": 1.064069601133854,
+      "flag_100pct": false,
+      "flag_accelerating": false,
+      "flag_vol_rising": true
+    },
+    "peak_since_2025": {
+      "date": "2025-10-06",
+      "price": 124728.0
+    },
+    "drawdown_from_peak": -0.6141746841126291,
+    "low_dec_2026": {
+      "date": "2026-12-05",
+      "price": 43025.04
+    }
+  }
+}

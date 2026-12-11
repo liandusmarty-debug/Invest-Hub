@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvestHub risk desk</title>
+<meta name="claude:search" content="A research dashboard for Bitcoin and the S&P 500 that reads one data file built by the InvestHub package. It shows the live risk dial, key gauges, a gate board of tested and failed ideas, an aftershock clock and a volatility-floor position sizer you can type into, and fat-tail option prices against Black-Scholes. Black and white with a mint field, newspaper-style charts; a quant risk terminal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a financial graphics desk, dense and sober
+   IDEA the morning risk sheet a trading desk prints: finding, dial, gate board, two calculators
+   PICTURE weekly BTC price on a log scale with the bubble-confidence strip beneath it
+   COLOUR white and black, one mint field holding the headline figures, red only for failed gates
+   TYPE Space Grotesk 700 for figures and heads, Inter for text
+   LAYOUT laptop: title across, mint figures left third, chart right; phone: title, chart, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0c);--ink:light-dark(#111111,#f2f2f2);--ink2:light-dark(#5c5c5c,#a8a8a8);--rule:light-dark(#e3e3e3,#2a2a2a);--mint:light-dark(#b8f5d0,#123a26);--mintink:light-dark(#0d3320,#b8f5d0);--red:light-dark(#c62828,#ff7a72);--amber:light-dark(#8a5a00,#f0c060);--line:light-dark(#111111,#e8e8e8);--soft:light-dark(#f4f4f4,#171717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--ink2);font-size:16px}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0;border-top:2px solid var(--line);margin-top:18px}
+.figs{background:var(--mint);color:var(--mintink);padding:20px 22px;display:grid;gap:16px;align-content:start}
+.fig1 .k{font-size:14px}.fig1 .big{font-size:clamp(28px,3vw,38px);font-weight:700;line-height:1.05;white-space:nowrap}.fig1 .d{font-size:14px}
+.dial{border-top:1px solid color-mix(in srgb,var(--mintink) 30%,transparent);padding-top:14px;font-size:15px}
+.dial b{font-family:"Space Grotesk",sans-serif;font-size:20px;display:block}
+.chart{padding:14px 0 0 18px}
+.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.strip{min-height:92px}
+svg text{font:13px Inter,sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.cap{font-size:14px;color:var(--ink2);margin:6px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.panel{border-top:2px solid var(--line);padding-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:600;text-align:left;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--line);padding:6px 8px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{font-weight:600;white-space:nowrap}.st.PASS{color:var(--mintink);background:var(--mint);padding:1px 6px}.st.FAIL{color:var(--red)}.st.BLOCKED{color:var(--amber)}
+.scroll{overflow-x:auto}
+label{display:block;font-size:14px;color:var(--ink2);margin:10px 0 4px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);padding:9px 10px;width:100%;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--mintink);outline-offset:2px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.out{background:var(--soft);padding:16px}
+.out .big{font-size:clamp(30px,3.4vw,42px);font-weight:700;line-height:1.05}
+.out p{font-size:14px;margin:6px 0 0}
+.rows{display:grid;gap:6px;margin-top:10px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.bar{height:14px;background:var(--line);border-radius:0 4px 4px 0}
+.row .n{text-align:right;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px}
+.links a{display:block;border-top:2px solid var(--line);padding-top:10px;text-decoration:none}
+.links a b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px;text-decoration:underline}
+.links a span{font-size:14px;color:var(--ink2)}
+code{font-size:14px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--soft);padding:12px;font-size:14px}
+.foot{font-size:14px;color:var(--ink2);border-top:1px solid var(--rule)}
+@media(max-width:900px){.first{grid-template-columns:1fr}.chart{order:-1;padding:14px 0 0}.figs{grid-template-columns:repeat(auto-fit,minmax(10em,1fr))}.dial{grid-column:1/-1}.two,.calc{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0;text-align:left}.stack td::before{content:attr(data-l);color:var(--ink2);text-align:left}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1 id="title">InvestHub risk desk</h1>
+  <p class="lede" id="lede">Loading the latest build from <code>data.js</code>…</p>
+  <div class="first">
+    <div class="figs" id="figs"></div>
+    <div class="chart">
+      <div class="fig" id="pfig"><svg id="psvg" role="img" aria-label="Weekly Bitcoin price, log scale"></svg></div>
+      <div class="fig strip" id="cfig"><svg id="csvg" role="img" aria-label="LPPLS bubble confidence, up and down"></svg></div>
+      <p class="cap">Weekly BTC close (Bitstamp), log scale. Strip: share of LPPLS fits that call a bubble top (up, black) or a crash bottom (down, mint). The gauge failed its held-out gate, so it informs and does not trade.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Gate board: what may touch the live dial</h2>
+  <p class="lede">Each idea in the plan had to pass a written test on data it was not tuned on. Failures stay on the board.</p>
+  <div class="scroll"><table class="stack" id="gates"><thead><tr><th>Idea</th><th>Status</th><th>Rule</th><th>Evidence</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+    <h2>Aftershock clock</h2>
+    <p class="lede">After a big 15-minute move, how busy is BTC still, against a normal day? Measured on 248 shocks, 2023 to 2026.</p>
+    <div class="calc">
+      <div>
+        <label for="am">Minutes since the shock</label><input id="am" type="number" min="0" step="1" value="45">
+        <label for="alv">Trade again below (x normal)</label>
+        <select id="alv"><option>3</option><option selected>2</option><option>1.5</option><option>1.25</option></select>
+      </div>
+      <div class="out"><div class="big" id="aout">–</div><p id="anote"></p></div>
+    </div>
+    <div class="rows" id="arows"></div>
+  </div>
+  <div class="panel">
+    <h2>Position size with the volatility floor</h2>
+    <p class="lede">Size to a daily risk budget, but never treat a calm market as calmer than its long-run median.</p>
+    <div class="calc">
+      <div>
+        <label for="sa">Account (any currency)</label><input id="sa" type="number" min="0" step="100" value="10000">
+        <label for="st">Risk budget, % a day</label><input id="st" type="number" min="0" step="0.1" value="1">
+        <label for="sv">BTC volatility, % a day</label><input id="sv" type="number" min="0" step="0.1">
+      </div>
+      <div class="out"><div class="big" id="sout">–</div><p id="snote"></p></div>
+    </div>
+    <p class="cap" id="sback"></p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+    <h2>Deep puts cost more than Black-Scholes says</h2>
+    <p class="lede" id="tplede"></p>
+    <div class="scroll"><table id="tp"><thead><tr><th>Strike</th><th class="n">Black-Scholes</th><th class="n">BTC history</th><th class="n">Student-t</th><th class="n">Merton</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap" id="tptoday"></p>
+  </div>
+  <div class="panel">
+    <h2>Desk checks</h2>
+    <div class="scroll"><table id="desk"><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+    <h2>Regimes since 2015</h2>
+    <p class="lede">Share of BTC days by regime tag (no look-ahead), with the average next-day move.</p>
+    <div class="rows" id="reg"></div>
+  </div>
+  <div class="panel">
+    <h2 id="spxh">S&amp;P 500</h2>
+    <div class="scroll"><table id="spx"><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Labs and source</h2>
+  <div class="links">
+    <a href="https://claude.ai/artifact/Qt8CXXjY3UmcYtyR3tLgqg"><b>Criticality lab</b><span>Sasol on the JSE: same push, different damage.</span></a>
+    <a href="https://claude.ai/artifact/TodGBKcvt6RyfNSFV5UgY9"><b>Sandpile lab</b><span>Why calm markets build the biggest avalanches.</span></a>
+    <div><b style="font-family:'Space Grotesk',sans-serif;font-size:18px">Refresh this page</b><pre>python3 -m investhub refresh</pre><span class="cap">Rebuilds results and dashboard/data.js from the CSVs in data/.</span></div>
+  </div>
+</div></section>
+
+<footer class="band foot"><div class="wrap"><p id="foot">Research, not financial advice. Every number here comes from the InvestHub package run on public data; gates marked FAIL or BLOCKED do not drive positions.</p></div></footer>
+
+<script src="data.js"></script>
+<script>
+{
+const D = window.INVESTHUB;
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (x, d = 0) => (x * 100).toFixed(d) + '%';
+const usd = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const money = x => x.toLocaleString('en-US', {maximumFractionDigits: 0});
+if (!D) { $('lede').textContent = 'data.js was not found. Run python3 -m investhub refresh, then reload.'; }
+else {
+const btc = D.cards.btc, g = btc.gauges, v = D.volatility, fr = D.fragility_now, vix = D.vix;
+const fc = v.forecast_next_day.forecast_next_day_sigma, med = v.long_run_median;
+$('title').textContent = `Bitcoin is ${pct(-btc.from_high_1y)} off its high and still in aftershock: size small, wait out shocks`;
+$('lede').textContent = `Build ${D.built} · data to ${D.data_to}. Version ${D.version}.`;
+const figs = [
+  ['BTC price', '$' + money(btc.price), `${pct(btc.from_high_1y)} from its 1-year high`],
+  ['Next-day volatility forecast', pct(fc, 1), `long-run median ${pct(med, 1)} a day`],
+  ['Self-excitation n', fr.n.toFixed(2), `${Math.round(fr.n_pct_vs_history * 100)}th percentile; cascades multiply ${fr.multiplier.toFixed(1)}x`],
+  ['VIX', vix.close.toFixed(1), `${vix.close >= vix.prev ? 'up' : 'down'} ${Math.abs(vix.close - vix.prev).toFixed(1)} on the day`],
+];
+$('figs').innerHTML = figs.map(([k, b, d]) => `<div class="fig1"><div class="k">${esc(k)}</div><div class="big">${esc(b)}</div><div class="d">${esc(d)}</div></div>`).join('')
+  + `<div class="dial"><b>Dial: ${esc(btc.dial.position)}</b>${esc(btc.dial.action)}</div>`;
+
+// price chart and strip
+const P = D.btc_series, L = D.lppls_weekly;
+const tP = P.dates.map(s => Date.parse(s)), tL = L.dates.map(s => Date.parse(s));
+const t0 = Math.min(tP[0], tL[0]), t1 = Math.max(tP.at(-1), tL.at(-1));
+const ML = 52, MR = 64;
+const xOf = (t, W) => ML + (t - t0) / (t1 - t0) * (W - ML - MR);
+const drawP = () => {
+  const s = $('psvg'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const lo = Math.log10(Math.min(...P.close)), hi = Math.log10(Math.max(...P.close));
+  const top = 12, bot = H - 26, y = c => bot - (Math.log10(c) - lo) / (hi - lo) * (bot - top);
+  const ticks = [100, 1000, 10000, 100000].filter(c => Math.log10(c) >= lo - .05 && Math.log10(c) <= hi + .05);
+  let h = ticks.map(c => `<line x1="${ML}" x2="${W - MR}" y1="${y(c)}" y2="${y(c)}" stroke="var(--rule)"/><text x="${ML - 6}" y="${y(c) + 4}" text-anchor="end">${c >= 1000 ? '$' + c / 1000 + 'k' : '$' + c}</text>`).join('');
+  const step = W < 520 ? 4 : 2;
+  for (let yr = 2015; yr <= 2026; yr += step) { const x = xOf(Date.parse(yr + '-01-01'), W); h += `<text x="${x}" y="${H - 6}" text-anchor="middle">${yr}</text>`; }
+  h += `<path d="${P.close.map((c, i) => (i ? 'L' : 'M') + xOf(tP[i], W).toFixed(1) + ' ' + y(c).toFixed(1)).join('')}" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>`;
+  const xe = xOf(tP.at(-1), W), ye = y(P.close.at(-1));
+  h += `<circle cx="${xe}" cy="${ye}" r="4" fill="var(--line)"/><text x="${xe + 7}" y="${ye + 4}">$${(P.close.at(-1) / 1000).toFixed(1)}k</text>`;
+  s.innerHTML = h;
+};
+const drawC = () => {
+  const s = $('csvg'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const mid = H / 2, a = mid - 8;
+  const bars = (arr, dir, col) => arr.map((c, i) => c > 0 ? `<rect x="${xOf(tL[i], W).toFixed(1)}" y="${dir < 0 ? mid - c * a : mid}" width="2" height="${(c * a).toFixed(1)}" fill="${col}"/>` : '').join('');
+  s.innerHTML = `<line x1="${ML}" x2="${W - MR}" y1="${mid}" y2="${mid}" stroke="var(--rule)"/>` + bars(L.ci_pos, -1, 'var(--line)') + bars(L.ci_neg, 1, 'var(--mintink)')
+    + `<text x="${ML - 6}" y="${mid - a / 2 + 4}" text-anchor="end">up</text><text x="${ML - 6}" y="${mid + a / 2 + 4}" text-anchor="end">down</text>`;
+};
+const roP = new ResizeObserver(drawP); roP.observe($('pfig'));
+const roC = new ResizeObserver(drawC); roC.observe($('cfig'));
+
+// gates
+const ev = gt => {
+  const e = gt.evidence || {};
+  if (e.held_out) return `held out: precision ${pct(e.held_out.precision)} vs base ${pct(e.held_out.base_rate)} on ${e.held_out.signal_weeks} signal weeks`;
+  if (e.outside_band) return `exponent outside band for ${e.outside_band.join(', ')}`;
+  if (e.largest_deviation_by_group) return 'largest yearly deviation ' + Object.entries(e.largest_deviation_by_group).map(([k, x]) => `${k} ${x > 0 ? '+' : ''}${pct(x)}`).join(', ') + ' (limit ±20%); needs sign-off';
+  if (e.har_log) { const m = D.volatility.models; return `out of sample from 2023: R² in logs ${m.har_log.r2_log.toFixed(2)} vs ${m.trailing_30d_std.r2_log.toFixed(2)} for a 30-day std; QLIKE ${e.har_log.qlike.toFixed(2)} vs ${e.trailing_30d_std.qlike.toFixed(2)}`; }
+  if (e.floor) return `calm-week 2x breaches ${pct(e.no_floor.calm_breach_2x)} → ${pct(e.floor.calm_breach_2x)}`;
+  return e.reason || e.needs || '';
+};
+$('gates').tBodies[0].innerHTML = D.gates.map(gt => `<tr><td data-l="Idea">${esc(gt.gate)}</td><td data-l="Status"><span class="st ${esc(gt.status)}">${esc(gt.status)}</span></td><td data-l="Rule">${esc(gt.rule)}</td><td data-l="Evidence">${esc(ev(gt))}</td></tr>`).join('');
+
+// aftershock clock (same maths as js/aftershockClock.js)
+const T = D.clock.table, om = D.clock.omori, xs = T.map(r => Math.log(r[0])), lastM = T.at(-1)[0], lastEx = T.at(-1)[1] - 1;
+const act = m => {
+  m = Math.max(m, T[0][0]);
+  if (m >= lastM) return 1 + lastEx * Math.pow((lastM + om.c_minutes) / (m + om.c_minutes), om.p);
+  const lx = Math.log(m); let i = 1; while (xs[i] < lx) i++;
+  const t = (lx - xs[i - 1]) / (xs[i] - xs[i - 1]); return T[i - 1][1] + t * (T[i][1] - T[i - 1][1]);
+};
+const until = lv => { let lo = T[0][0], hi = 1e5; if (act(lo) <= lv) return 0; for (let k = 0; k < 80; k++) { const m = Math.sqrt(lo * hi); act(m) > lv ? lo = m : hi = m; } return hi; };
+const fmtMin = m => m < 90 ? Math.round(m) + ' min' : (m / 60).toFixed(1) + ' h';
+const clock = () => {
+  const m = Math.max(0, +$('am').value || 0), lv = +$('alv').value, a = act(m), need = until(lv);
+  $('aout').textContent = a.toFixed(2) + 'x normal';
+  $('anote').textContent = a <= lv ? `Below ${lv}x: the clock allows trading.` : `Wait about ${fmtMin(need - m)} more (reaches ${lv}x at ${fmtMin(need)}).`;
+  const marks = [15, 30, 60, 120, 240, 480], mx = act(marks[0]);
+  $('arows').innerHTML = marks.map(t => `<div class="row"><span>${fmtMin(t)} after</span><div class="bar" style="width:${(act(t) / mx * 100).toFixed(1)}%;${t <= m ? 'opacity:.35' : ''}"></div><span class="n">${act(t).toFixed(2)}x</span></div>`).join('');
+};
+['am', 'alv'].forEach(id => $(id).addEventListener('input', clock)); clock();
+
+// sizing
+$('sv').value = (fc * 100).toFixed(1);
+const size = () => {
+  const A = +$('sa').value || 0, tg = (+$('st').value || 0) / 100, vol = (+$('sv').value || 0) / 100;
+  if (!(vol > 0)) { $('sout').textContent = '–'; $('snote').textContent = 'Enter a volatility above zero.'; return; }
+  const raw = tg / vol, fl = tg / Math.max(vol, med);
+  $('sout').textContent = money(A * fl) + ' in BTC';
+  $('snote').textContent = vol < med ? `The floor binds: volatility ${pct(vol, 1)} is below the median ${pct(med, 1)}. Without it you would hold ${money(A * raw)} (${(raw / fl).toFixed(1)}x more).`
+    : `Floor not binding (volatility above the ${pct(med, 1)} median). That is ${pct(fl)} of the account.`;
+};
+['sa', 'st', 'sv'].forEach(id => $(id).addEventListener('input', size)); size();
+const fb = v.floor;
+$('sback').textContent = `Backtest 2015–2026, ${fb.floor.weeks} weeks: realized risk ran ${fb.no_floor.realized_risk_vs_target.toFixed(2)}x the target without the floor and ${fb.floor.realized_risk_vs_target.toFixed(2)}x with it. Default volatility is the HAR log-volatility forecast.`;
+
+// tail premium
+const dk = D.desk, lf = dk.panel_like_for_like;
+$('tplede').textContent = `30-day BTC puts, spot $${money(dk.spot)}, every model held to the same variance (${pct(lf.sigma_annual)} a year). Prices in dollars.`;
+$('tp').tBodies[0].innerHTML = lf.rows.map(r => `<tr><td>${Math.round(r.moneyness * 100)}%</td><td class="n">${usd(r.bs)}</td><td class="n">${usd(r.historical)}</td><td class="n">${usd(r.student_t3)}</td><td class="n">${usd(r.merton)}</td></tr>`).join('');
+const td = dk.panel_today.rows.find(r => Math.round(r.moneyness * 100) === 60);
+if (td) $('tptoday').textContent = `At today's forecast volatility (${pct(dk.panel_today.sigma_annual)} a year) the 60% put is $${td.bs.toFixed(0)} by Black-Scholes and $${td.historical.toFixed(0)} by history (+${pct(td.historical_premium)}).`;
+const k = dk.kelly, sc = dk.scorecard_rule, q = dk.quantum, gv = dk.game_validation;
+const deskRows = [
+  ['Kelly, 200-day-average rule', `normal ${k.normal_kelly.toFixed(2)}x, tail-aware ${k.tail_aware_kelly.toFixed(2)}x; odds of halving in 500 days at half tail-aware: ${pct(k.ruin_odds_halving_500_days.half_tail_aware)}`],
+  ['Is the edge real?', `Sharpe ${sc.sharpe.toFixed(2)} (90% range ${sc.sharpe_ci90[0].toFixed(2)}–${sc.sharpe_ci90[1].toFixed(2)}), bootstrap p ${sc.bootstrap_p.toFixed(4)}: ${sc.verdict}`],
+  ['Lucky-strategy check', `${dk.scorecard_lucky.strategies} random strategies: t-test passes ${pct(dk.scorecard_lucky.false_pass_rate_t_test, 1)}, bootstrap ${pct(dk.scorecard_lucky.false_pass_rate_bootstrap, 1)}`],
+  ['Quantum sandbox', `P(drop > 10%) = ${pct(q.empirical_probability, 2)}; amplitude estimation error ${q.qae_rmse.toFixed(5)} vs Monte Carlo ${q.classical_rmse_same_calls.toFixed(5)} for ${money(q.oracle_calls_each)} calls${q.qiskit_matches_numpy ? '; Qiskit agrees' : ''}`],
+  ['Little Big Short engine', `tail exponent ${gv.hill_median.toFixed(2)}; calm-week surprise ${pct(gv.calm_week_surprise)} vs wild ${pct(gv.wild_week_surprise)}; ${pct(gv.share_from_loaded_pile)} of 7%+ falls from a loaded pile`],
+];
+$('desk').tBodies[0].innerHTML = deskRows.map(([a, b]) => `<tr><td><b>${esc(a)}</b><br><span class="cap">${esc(b)}</span></td></tr>`).join('');
+
+// regimes
+const R = D.regimes.summary, rmax = Math.max(...R.map(r => r.share));
+const rname = {normal: 'Normal', calm: 'Calm', bubble_up: 'Bubble up', wild: 'Wild', post_shock: 'After a shock', bubble_down: 'Bubble down'};
+$('reg').innerHTML = R.map(r => `<div class="row"><span>${esc(rname[r.regime] || r.regime)}${r.regime === D.regimes.latest.regime ? ' (now)' : ''}</span><div class="bar" style="width:${(r.share / rmax * 100).toFixed(1)}%"></div><span class="n">${pct(r.share)}</span></div>`).join('')
+  + `<p class="cap">Average next-day move: ${R.map(r => `${rname[r.regime] || r.regime} ${pct(r.next_day_abs_move, 1)}`).join(' · ')}.</p>`;
+
+// S&P
+const sp = D.cards.spx, sg = sp.gauges;
+$('spxh').textContent = `S&P 500 at ${money(sp.price)}: dial ${sp.dial.position}`;
+const spRows = [['Monthly average', `${money(sp.price)} (${sp.as_of}), ${pct(sp.from_high_1y)} from its 1-year high`], ['Tail exponent', `${sg.tail_exponent.value.toFixed(2)}: ${sg.tail_exponent.label}`], ['Bubble confidence', `up ${sg.lppls_up.value.toFixed(2)} (${sg.lppls_up.label}), down ${sg.lppls_down.value.toFixed(2)}`], ['Shiller CAPE', `${D.spx.cape.value.toFixed(1)} (${D.spx.cape.date})`], ['Run-up signs', sg.runup.label], ['Action', sp.dial.action]];
+$('spx').tBodies[0].innerHTML = spRows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+}
+}
+</script>
+</body>
+</html>
