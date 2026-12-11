@@ -1,11 +1,21 @@
 """The IFF gates (plan section 6.6), as code. Nothing goes live in the terminal, Simmer Mode or the
 JSE screen unless its gate returns PASS. Each gate returns a dict: gate, status (PASS, FAIL,
-BLOCKED or INCOMPLETE), rule, evidence.
+BLOCKED, INCOMPLETE or SUPERSEDED), rule, evidence.
+
+Sign-offs: a gate that was changed after seeing data needs the owner's sign-off before it counts.
+They are recorded in SIGN_OFFS below.
 """
 import numpy as np
 import pandas as pd
 
 from . import gauges
+
+
+SIGN_OFFS = {
+    # The measured-activity test replaces the Omori-exponent test for the aftershock clock.
+    "aftershock_activity": {"by": "Melusi", "date": "2026-12-11",
+                            "note": "replaces the Omori-exponent test (plan v2, section 6.6)"},
+}
 
 
 def _g(name, status, rule, evidence):
@@ -49,9 +59,11 @@ def lppls_gate(weekly, prices, split="2021-01-01", threshold=0.2, horizon=120, f
 
 
 def omori_gate(stab_years, stab_kinds, lo=0.8, hi=1.1):
-    """Replace Simmer Mode's fixed timers with the aftershock clock IFF the Omori exponent stays in
-    [0.8, 1.1] fitted separately on 2023, 2024, 2025 and 2026, and separately on scheduled releases
-    and unscheduled shocks."""
+    """The original 10 Dec gate: replace Simmer Mode's fixed timers with the aftershock clock IFF the
+    Omori exponent stays in [0.8, 1.1] fitted separately on 2023, 2024, 2025 and 2026, and separately
+    on scheduled releases and unscheduled shocks. It failed, and on 11 Dec it was superseded by
+    omori_activity_gate (see SIGN_OFFS). It still runs as a diagnostic: the raw result is kept in
+    evidence["result"] and the status reads SUPERSEDED."""
     rows = {**{f"year {k}": v for k, v in stab_years.items()}, **{f"kind {k}": v for k, v in stab_kinds.items()}}
     missing = [k for k, v in rows.items() if v.get("p") is None]
     outside = [k for k, v in rows.items() if v.get("p") is not None and not lo <= v["p"] <= hi]
@@ -61,25 +73,31 @@ def omori_gate(stab_years, stab_kinds, lo=0.8, hi=1.1):
         status = "INCOMPLETE"
     else:
         status = "PASS"
-    return _g("Aftershock clock replaces fixed Simmer Mode timers", status,
+    superseded = "aftershock_activity" in SIGN_OFFS
+    return _g("Omori exponent stable (original clock gate)", "SUPERSEDED" if superseded else status,
               f"Omori p in [{lo}, {hi}] for every year 2023-2026 and for scheduled and unscheduled shocks",
-              {"fits": rows, "outside_band": outside, "too_few_events": missing})
+              {"result": status, "fits": rows, "outside_band": outside, "too_few_events": missing,
+               "superseded_by": "Aftershock clock replaces fixed Simmer Mode timers" if superseded else None})
 
 
 def omori_activity_gate(activity_by_group, pooled, tolerance=0.2):
-    """PROPOSED amendment to the Omori gate (not in the 10 Dec plan; needs Melusi's sign-off).
-    Simmer Mode uses the expected activity after a wait, not the exponent itself, and p and c trade
-    off in the fit. Pass IFF, in every group, mean activity after 30, 60, 90 and 240 minutes is
-    within +/- tolerance of the pooled value."""
+    """Replace Simmer Mode's fixed timers with the aftershock clock IFF, in every year, mean activity
+    after 30, 60, 90 and 240 minutes is within +/- tolerance of the pooled value. Simmer Mode uses
+    the expected activity after a wait, not the exponent itself, and p and c trade off in the fit.
+    Proposed 11 Dec after the exponent test failed; signed off the same day (SIGN_OFFS). Without
+    the sign-off it reports PROPOSED instead of PASS."""
     worst = {}
     ok = True
     for g, row in activity_by_group.items():
         dev = {w: row[w] / pooled[w] - 1 for w in pooled}
         worst[g] = max(dev.values(), key=abs)
         ok &= all(abs(d) <= tolerance for d in dev.values())
-    return _g("PROPOSED: aftershock clock on measured activity", "PASS" if ok else "FAIL",
+    signed = SIGN_OFFS.get("aftershock_activity")
+    status = ("PASS" if signed else "PROPOSED") if ok else "FAIL"
+    return _g("Aftershock clock replaces fixed Simmer Mode timers", status,
               f"activity after 30/60/90/240 min within +/-{tolerance:.0%} of pooled, every year",
-              {"largest_deviation_by_group": worst, "pooled": pooled, "by_group": activity_by_group})
+              {"largest_deviation_by_group": worst, "pooled": pooled, "by_group": activity_by_group,
+               "signed_off": signed})
 
 
 def runup_jse_gate(jse_prices=None, known_blowups=None):

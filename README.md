@@ -47,7 +47,7 @@ Each script prints its usage in its header. Outputs go to `results/`, charts to 
 | `run_btc_study.py data/btc_daily.csv results` | 2.3, 6.3: BTC tails and LPPLS back-test |
 | `run_spx_monthly.py data/spx_monthly.csv results` | 6.4: S&P 500 monthly |
 | `run_omori.py data/btc_1min_2023.npz results` | 6.5: aftershock decay |
-| `run_aftershock_gate.py data/btc_1min_2023.npz results` | 6.6: Omori stability gate, proposed activity gate, n tercile test |
+| `run_aftershock_gate.py data/btc_1min_2023.npz results` | 6.6: clock gate on measured activity, the superseded Omori-exponent test, n tercile test |
 | `run_lognormal.py data/btc_1min_2019.npz data/vix_daily.csv results` | 2.5: volatility is log-normal |
 | `run_sandpile.py results` | 4: sandpile and forced sellers |
 | `run_fragility.py data/btc_1min_2019.npz results` | 6.7: fragility gauges |
@@ -73,8 +73,8 @@ docs/        the plan (v2) and v1 for reference
 | Gate | Verdict |
 |---|---|
 | LPPLS gauge into the live risk dial | FAIL (held-out lift 0.84, needed 1.5) |
-| Aftershock clock, original Omori-exponent test | FAIL (p ranges 0.68 to 1.75 by year) |
-| Aftershock clock, proposed measured-activity test | PASS, needs sign-off |
+| Aftershock clock, measured-activity test | PASS, signed off 11 Dec 2026 |
+| Aftershock clock, original Omori-exponent test | SUPERSEDED (failed: p ranges 0.68 to 1.75 by year) |
 | Log-volatility forecaster | PASS |
 | Volatility floor in sizing | PASS |
 | JSE run-up check | BLOCKED (needs JSE CSVs) |

@@ -49,7 +49,7 @@ def refresh(write=True):
 
     # ---- gates
     lp_gate = gates.lppls_gate(weekly, p)
-    g_list = [lp_gate, af["gate"], af["gate_proposed_amendment"], vol["forecaster_gate"], vol["floor_gate"],
+    g_list = [lp_gate, af["gate"], af["gate_omori_exponent"], vol["forecaster_gate"], vol["floor_gate"],
               gates.runup_jse_gate(), gates.fragility_gate()]
     known = weekly[weekly.index <= p.index[-1] - pd.Timedelta(days=120)]
     retire = gates.retirement_check(known.ci_pos >= 0.2, known.fwd_dd_120 <= -0.2,

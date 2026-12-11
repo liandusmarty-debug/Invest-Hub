@@ -1,6 +1,6 @@
 // InvestHub aftershock clock for Simmer Mode (plan sections 6.5 and 7).
 // Replaces fixed 15/30/60/90-minute sit-outs with "wait until expected excess activity is below X".
-// Paper mode only until the gate in section 6.6 is signed off (see gates in results/investhub_state.json).
+// Gate signed off 11 Dec 2026 (measured-activity test, plan section 6.6): cleared to replace the fixed timers.
 //
 // Usage:
 //   import { createClock } from './aftershockClock.js';

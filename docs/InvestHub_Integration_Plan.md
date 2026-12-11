@@ -2,7 +2,7 @@
 
 Prepared 10 December 2026 for Melusi; **version 2, 11 December 2026.** Research, a working package, and the plan for plugging it into our market projects. Version 1 added the log-normal, sandpile and fragility research (sections 2.5, 4.1 to 4.3 and 6.7) and the [Sandpile criticality lab](https://claude.ai/artifact/TodGBKcvt6RyfNSFV5UgY9); the [Criticality lab](https://claude.ai/artifact/Qt8CXXjY3UmcYtyR3tLgqg) followed for Sasol on the JSE.
 
-**What changed in version 2.** InvestHub is now a real Python package with JavaScript ports for the terminal (section 0.5). Every study was rerun on fresh Bitstamp data to 10 December 11:35 UTC and reproduces version 1. Every gate in section 6.6 was run: three pass, two fail, two are blocked on data, and one failure led to a proposed replacement gate that passes and needs your sign-off. Two ideas from version 1 were tested and dropped: stretching Simmer Mode's wait when n is high (section 6.7), and the claim that normal t-tests let lucky strategies through (section 0.5). The duplicate rows in section 7 are merged, and every row now has a status. The latest numbers are on the [InvestHub risk desk](https://claude.ai/artifact/BvSqVF9E5e4qNu5jsLtTpA) page.
+**What changed in version 2.** InvestHub is now a real Python package with JavaScript ports for the terminal (section 0.5). Every study was rerun on fresh Bitstamp data to 10 December 11:35 UTC and reproduces version 1. Every gate in section 6.6 was run: three pass, two fail, two are blocked on data, and one failure led to a replacement gate that passes; you signed it off on 11 December, so the aftershock clock is cleared to replace Simmer Mode's fixed timers. Two ideas from version 1 were tested and dropped: stretching Simmer Mode's wait when n is high (section 6.7), and the claim that normal t-tests let lucky strategies through (section 0.5). The duplicate rows in section 7 are merged, and every row now has a status. The latest numbers are on the [InvestHub risk desk](https://claude.ai/artifact/BvSqVF9E5e4qNu5jsLtTpA) page.
 
 **How I read "InvestHub".** I couldn't find InvestHub by that name in our past chats, memory, Drive or repos. So this plan treats InvestHub as the one home for all our market work: the BTC trading terminal (the V8.x detector, Greeks Desk and Simmer Mode), the quantum tool, the JSE studies, the momentum acceleration work, the strategy scorecard, Little Big Short and the macro frameworks. If InvestHub means something narrower, tell me and I'll re-point the plan.
 
@@ -34,7 +34,7 @@ Among the names I could check, nothing large is in a clean faster-than-exponenti
 
 **Does the gauge work?** Partly. On BTC it flagged the 2017 and early-2021 blow-offs months ahead but missed both peaks of this cycle, and overall its warnings were followed by big falls no more often than BTC's (high) base rate. On the S&P 500 the monthly read looks more useful. So it goes in as one input to a risk dial, behind a test, not as a timing signal.
 
-**The quickest win is Simmer Mode.** After 248 large BTC shocks since 2023, excess volatility died away like Omori's aftershock law for earthquakes (exponent about 0.94). Waiting 30 minutes still leaves activity at 2.6 times normal; 90 minutes leaves 1.8 times. Each doubling of the wait cuts the excess by roughly a third to a half, and there's no point where it suddenly goes quiet. That turns Simmer Mode's sit-out window into a dial with a known price. *Version 2:* the measured curve is steady from year to year, but the fitted Omori exponent is not (0.68 to 1.75), so the original gate fails. The clock now runs on the measured curve, under a proposed gate that passes (section 6.6).
+**The quickest win is Simmer Mode.** After 248 large BTC shocks since 2023, excess volatility died away like Omori's aftershock law for earthquakes (exponent about 0.94). Waiting 30 minutes still leaves activity at 2.6 times normal; 90 minutes leaves 1.8 times. Each doubling of the wait cuts the excess by roughly a third to a half, and there's no point where it suddenly goes quiet. That turns Simmer Mode's sit-out window into a dial with a known price. *Version 2:* the measured curve is steady from year to year, but the fitted Omori exponent is not (0.68 to 1.75), so the original gate fails. The clock now runs on the measured curve, under a replacement gate that passes and was signed off on 11 December (section 6.6).
 
 ---
 
@@ -45,7 +45,7 @@ Among the names I could check, nothing large is in a clean faster-than-exponenti
 | Plan item | Module | State |
 |---|---|---|
 | Criticality gauges (6.1) | `investhub/tails.py`, `lppls.py`, `gauges.py` | Built; the kit's `criticality.py` now just re-exports them |
-| Aftershock clock (6.5) | `investhub/aftershock.py`, `js/aftershockClock.js` | Built; runs on the measured curve; paper only until the proposed gate is signed off |
+| Aftershock clock (6.5) | `investhub/aftershock.py`, `js/aftershockClock.js` | Built; runs on the measured curve; **gate passes, signed off 11 Dec**: cleared to replace the fixed timers |
 | Aftershock intensity n (6.7) | `investhub/hawkes.py` | Built; live n is on the card |
 | Log-volatility forecaster | `investhub/volatility.py`, `js/sizing.js` | Built; **gate passes** |
 | Volatility floor in sizing | `investhub/volatility.py`, `investhub/sizing.py`, `js/sizing.js` | Built; **gate passes** |
@@ -64,8 +64,8 @@ Among the names I could check, nothing large is in a clean faster-than-exponenti
 | Gate (section 6.6) | Verdict | Evidence |
 |---|---|---|
 | LPPLS gauge into the live risk dial | **FAIL** | Held-out weeks (2021 on): 33 signal weeks, followed by a 20%+ fall 33% of the time against a 40% base rate (lift 0.84; needed 1.5). Before 2021 the lift was 1.08. The gauge stays on the card as description only. |
-| Aftershock clock replaces fixed timers (Omori p between 0.8 and 1.1 everywhere) | **FAIL** | p = 1.75 in 2023, 0.68 in 2024, 0.79 in 2025, 0.95 in 2026; 1.40 for the 17 scheduled releases. Bootstrap ranges are wide (2026: 0.61 to 1.71), much wider than the standard errors suggested. |
-| *Proposed replacement:* clock on measured activity (activity after 30, 60, 90 and 240 minutes within ±20% of the pooled curve, every year) | **PASS, needs your sign-off** | Largest yearly gaps: 2023 +11%, 2024 −13%, 2025 +10%, 2026 +7%. The exponent wanders because p and c trade off in the fit, not because the decay itself changes. |
+| Original clock gate: Omori p between 0.8 and 1.1 everywhere | **FAIL; superseded 11 Dec** | p = 1.75 in 2023, 0.68 in 2024, 0.79 in 2025, 0.95 in 2026; 1.40 for the 17 scheduled releases. Bootstrap ranges are wide (2026: 0.61 to 1.71), much wider than the standard errors suggested. |
+| Aftershock clock replaces fixed timers, on measured activity (activity after 30, 60, 90 and 240 minutes within ±20% of the pooled curve, every year) | **PASS, signed off 11 Dec** | Largest yearly gaps: 2023 +11%, 2024 −13%, 2025 +10%, 2026 +7%. The exponent wanders because p and c trade off in the fit, not because the decay itself changes. |
 | Log-volatility forecaster scales signals | **PASS** | Out of sample from 2023: R² in logs 0.34 against 0.09 for a 30-day standard deviation; QLIKE 0.30 against 0.42; days beyond four forecast standard deviations 0.42% against 0.97% |
 | Volatility floor in sizing | **PASS** | Calm weeks whose result topped twice the risk budget: 37% → 9%. Every week: 16% → 8%. Realized risk against target: 1.82× → 1.15× |
 | Run-up check on the JSE screen | **BLOCKED** | Needs daily JSE CSVs and the list of blow-up dates |
@@ -484,9 +484,9 @@ The two December shocks in the library: 3 Dec at 09:53 UTC (−4.3% in 15 minute
 - **Add the run-up check to the JSE screen IFF** it flags at least two of the known JSE blow-ups in our sample period before they happen, using only data available at the time.
 - **Add a fragility card to the risk dial IFF** a positioning-based load measure (section 6.7) predicts next-week moves beyond what volatility implies, out of sample, better than the calm-market rule alone.
 - **Retire any gauge** whose rolling 52-week precision falls below its base rate (the determinism rule: every edge gets a retirement rule).
-- **Proposed in version 2:** replace the exponent test with a test on the curve itself. **Replace Simmer Mode's fixed timers with the aftershock clock IFF** measured activity after 30, 60, 90 and 240 minutes stays within ±20% of the pooled curve in every year. That's a change to a gate after seeing the data, so it needs your sign-off before the clock leaves paper mode.
+- **Amended in version 2, signed off 11 December:** the exponent test above is superseded by a test on the curve itself. **Replace Simmer Mode's fixed timers with the aftershock clock IFF** measured activity after 30, 60, 90 and 240 minutes stays within ±20% of the pooled curve in every year. Because it was written after seeing the data, it needed your sign-off, which is recorded in `investhub/gates.py` (`SIGN_OFFS`). The exponent test still runs as a diagnostic and reports SUPERSEDED.
 
-**Verdicts, 11 December:** LPPLS fails, the original Omori gate fails, the proposed clock gate passes, the forecaster and the volatility floor pass, and the JSE and fragility gates are blocked on data. Details in section 0.5; rerun them any time with `python3 -m investhub gates`.
+**Verdicts, 11 December:** LPPLS fails, the amended clock gate passes and is signed off (the original exponent test failed and is superseded), the forecaster and the volatility floor pass, and the JSE and fragility gates are blocked on data. Details in section 0.5; rerun them any time with `python3 -m investhub gates`.
 
 ![Same variance, different tails: BTC put prices](../assets/tail_premium.png)
 
@@ -531,7 +531,7 @@ Version 2 merges the duplicate Simmer Mode and Little Big Short rows and adds a 
 
 | Project | Hook | What changes | Why it's worth it | Status, 11 Dec |
 |---|---|---|---|---|
-| **Simmer Mode** | Aftershock clock | Swap the fixed 15/30/60/90-minute sit-outs for "wait until expected activity is below X"; show the level left live, with n beside it as a label | Turns guesswork into a measured trade-off between missing the move and trading in chaos | `js/aftershockClock.js` built and tested; paper only until the proposed gate is signed off. Stretching the wait by n was tested and dropped |
+| **Simmer Mode** | Aftershock clock | Swap the fixed 15/30/60/90-minute sit-outs for "wait until expected activity is below X"; show the level left live, with n beside it as a label | Turns guesswork into a measured trade-off between missing the move and trading in chaos | `js/aftershockClock.js` built and tested; **gate passed and signed off 11 Dec**, so it replaces the fixed timers. Simmer Mode's trades stay on paper until Simmer Mode itself shows an edge. Stretching the wait by n was tested and dropped |
 | **BTC detector (V8.8 / V8.9)** | Criticality card as a regime gate | Gate or down-weight signals when a bubble gauge is high or an aftershock is fresh | The determinism framework says edges are regime-conditional; this gives the regime a measurement | `investhub/regime.py` tags every day with no look-ahead; waiting on the V8.x trade log |
 | **No-gap candles** | Same regime tags | Test whether the 2025–26 small-gap signal lives in particular regimes | Explains why it vanished in 2023–24 instead of guessing | Tags ready (`results/btc_regimes.csv`); waiting on the trades |
 | **Greeks Desk** | Fat-tail pricing panel | Price the same option under Black-Scholes, a Student-t, Merton jumps and BTC's own history; show the gap as the tail premium | Shows when the market pays more, or less, for tails than history justifies | `investhub/pricing.py` and `js/fatTail.js` built. Deribit DVOL and skew still blocked (not reachable) |
@@ -590,8 +590,8 @@ Your Money Roadmap gives Phuza Buddy first claim on your time from mid-January, 
 | When | What | Gate |
 |---|---|---|
 | Done (11 Dec) | Package, JS modules, cards, dashboard, all gates run; forecaster and volatility floor ready for the sizing module | Passed |
-| This week | Sign off (or reject) the proposed aftershock-clock gate; log the Fed paper call; send the watchlist, Gold Fields and JSE CSVs | Your decision |
-| Rest of December | Wire `js/aftershockClock.js` and `js/sizing.js` into Simmer Mode and the terminal (paper only); export the V8.x trade log for regime tagging | Proposed clock gate |
+| This week | Log the Fed paper call; send the watchlist, Gold Fields and JSE CSVs (clock gate signed off 11 Dec) | None |
+| Rest of December | Wire `js/aftershockClock.js` into Simmer Mode in place of the fixed timers, and `js/sizing.js` into the terminal; trades stay on paper until Simmer Mode shows an edge; export the V8.x trade log for regime tagging | Clock and sizing gates passed |
 | January (one block a week) | Regime hit rates on V8.x and no-gap trades; the JSE run-up gate; keep LPPLS on the card as description | JSE gate |
 | February onward | Fat-tail panel in the Greeks Desk UI; Little Big Short UI on the engine; IBM hardware run; Brokerage card for a JSE gold miner; first positioning feed | Each ships IFF its own test passes |
 

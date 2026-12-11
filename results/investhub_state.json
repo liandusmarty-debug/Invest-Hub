@@ -74,7 +74,7 @@
    },
    "gate_status": {
     "LPPLS": "FAIL",
-    "aftershock clock": "FAIL"
+    "aftershock clock": "PASS"
    }
   },
   "spx": {
@@ -120,13 +120,13 @@
    },
    "gate_status": {
     "LPPLS": "FAIL",
-    "aftershock clock": "FAIL"
+    "aftershock clock": "PASS"
    }
   }
  },
  "card_markdown": {
-  "btc": "### Bitcoin (BTC/USD, Bitstamp) \u00b7 criticality card \u00b7 2026-12-10\n\nPrice 48,123.22 \u00b7 -50% from the one-year high\n\n**Dial: aftershock.** Wait on the aftershock clock after each shock (it does not need stretching for high n: tested). Plain crash odds are high, and volatility already prices most of it; size off the volatility forecast.\n\n| Gauge | Reading | Means |\n|---|---|---|\n| Tail exponent | 3.34 (falls 3.60) | near the cubic law |\n| LPPLS up-confidence | 0.00 | no sign |\n| LPPLS down-confidence | 0.06, t_c ~8 days | faint |\n| Super-exponential, 180 days | t = -16.4 | curving down |\n| Super-exponential, 365 days | t = +4.8 | curving up |\n| Critical slowing down | AR(1) trend +0.58, variance trend +0.06 | both rising: closer to a tipping point |\n| Run-up check | 1 of 3 (two-year -50%) | 1 of 3 danger signs |\n| Calm-market surprise | volatility in the 96th percentile | wildest fifth: volatility already prices most of the danger |\n| Volatility floor | floor 2.98%/day, now 4.44%/day | size as if volatility were at least its long-run median |\n| Aftershock intensity n | 0.86 | the pile is still avalanching |\n| Aftershock clock | 1.0x normal activity, 7967 min after the last shock | no fresh shock |\n\nGates: LPPLS FAIL; aftershock clock FAIL.\n\nA risk dial, not a direction signal. Not financial advice.",
-  "spx": "### S&P 500 (monthly averages, Shiller) \u00b7 criticality card \u00b7 2026-12-01\n\nPrice 7,405.98 \u00b7 -4% from the one-year high\n\n**Dial: normal.** Normal strategies at normal size, with the volatility floor.\n\n| Gauge | Reading | Means |\n|---|---|---|\n| Tail exponent | 2.71 (falls 0.83) | fatter than a typical stock |\n| LPPLS up-confidence | 0.28 | worth a look |\n| LPPLS down-confidence | 0.00 | no sign |\n| Critical slowing down | AR(1) trend -0.56, variance trend -0.67 | not both rising |\n| Run-up check | 0 of 3 (two-year +23%) | 0 of 3 danger signs |\n| Super-exponential, 36 periods | t = -0.5 | straight |\n\nGates: LPPLS FAIL; aftershock clock FAIL.\n\nA risk dial, not a direction signal. Not financial advice."
+  "btc": "### Bitcoin (BTC/USD, Bitstamp) \u00b7 criticality card \u00b7 2026-12-10\n\nPrice 48,123.22 \u00b7 -50% from the one-year high\n\n**Dial: aftershock.** Wait on the aftershock clock after each shock (it does not need stretching for high n: tested). Plain crash odds are high, and volatility already prices most of it; size off the volatility forecast.\n\n| Gauge | Reading | Means |\n|---|---|---|\n| Tail exponent | 3.34 (falls 3.60) | near the cubic law |\n| LPPLS up-confidence | 0.00 | no sign |\n| LPPLS down-confidence | 0.06, t_c ~8 days | faint |\n| Super-exponential, 180 days | t = -16.4 | curving down |\n| Super-exponential, 365 days | t = +4.8 | curving up |\n| Critical slowing down | AR(1) trend +0.58, variance trend +0.06 | both rising: closer to a tipping point |\n| Run-up check | 1 of 3 (two-year -50%) | 1 of 3 danger signs |\n| Calm-market surprise | volatility in the 96th percentile | wildest fifth: volatility already prices most of the danger |\n| Volatility floor | floor 2.98%/day, now 4.44%/day | size as if volatility were at least its long-run median |\n| Aftershock intensity n | 0.86 | the pile is still avalanching |\n| Aftershock clock | 1.0x normal activity, 7967 min after the last shock | no fresh shock |\n\nGates: LPPLS FAIL; aftershock clock PASS.\n\nA risk dial, not a direction signal. Not financial advice.",
+  "spx": "### S&P 500 (monthly averages, Shiller) \u00b7 criticality card \u00b7 2026-12-01\n\nPrice 7,405.98 \u00b7 -4% from the one-year high\n\n**Dial: normal.** Normal strategies at normal size, with the volatility floor.\n\n| Gauge | Reading | Means |\n|---|---|---|\n| Tail exponent | 2.71 (falls 0.83) | fatter than a typical stock |\n| LPPLS up-confidence | 0.28 | worth a look |\n| LPPLS down-confidence | 0.00 | no sign |\n| Critical slowing down | AR(1) trend -0.56, variance trend -0.67 | not both rising |\n| Run-up check | 0 of 3 (two-year +23%) | 0 of 3 danger signs |\n| Super-exponential, 36 periods | t = -0.5 | straight |\n\nGates: LPPLS FAIL; aftershock clock PASS.\n\nA risk dial, not a direction signal. Not financial advice."
  },
  "stat_lines": {
   "btc": [
@@ -163,9 +163,60 @@
   },
   {
    "gate": "Aftershock clock replaces fixed Simmer Mode timers",
-   "status": "FAIL",
+   "status": "PASS",
+   "rule": "activity after 30/60/90/240 min within +/-20% of pooled, every year",
+   "evidence": {
+    "largest_deviation_by_group": {
+     "2023": 0.10959325684381027,
+     "2024": -0.1260905548553647,
+     "2025": 0.10461546530521626,
+     "2026": 0.0657191676136597
+    },
+    "pooled": {
+     "30": 2.5766021320547168,
+     "60": 2.0891435851910867,
+     "90": 1.829036492294358,
+     "240": 1.4017771639605068
+    },
+    "by_group": {
+     "2023": {
+      "30": 2.858980351297298,
+      "60": 2.176805221341596,
+      "90": 1.8005454633426496,
+      "240": 1.3950072486733809
+     },
+     "2024": {
+      "30": 2.3208222052518557,
+      "60": 1.9696981399412963,
+      "90": 1.5984122661302524,
+      "240": 1.3177837479921726
+     },
+     "2025": {
+      "30": 2.600153048291394,
+      "60": 2.208422530891197,
+      "90": 2.020381995995953,
+      "240": 1.4132742778940581
+     },
+     "2026": {
+      "30": 2.493039688197306,
+      "60": 2.0086319065808165,
+      "90": 1.9492392481029512,
+      "240": 1.4924408252159334
+     }
+    },
+    "signed_off": {
+     "by": "Melusi",
+     "date": "2026-12-11",
+     "note": "replaces the Omori-exponent test (plan v2, section 6.6)"
+    }
+   }
+  },
+  {
+   "gate": "Omori exponent stable (original clock gate)",
+   "status": "SUPERSEDED",
    "rule": "Omori p in [0.8, 1.1] for every year 2023-2026 and for scheduled and unscheduled shocks",
    "evidence": {
+    "result": "FAIL",
     "fits": {
      "year 2023": {
       "events": 72,
@@ -234,52 +285,8 @@
      "year 2025",
      "kind scheduled"
     ],
-    "too_few_events": []
-   }
-  },
-  {
-   "gate": "PROPOSED: aftershock clock on measured activity",
-   "status": "PASS",
-   "rule": "activity after 30/60/90/240 min within +/-20% of pooled, every year",
-   "evidence": {
-    "largest_deviation_by_group": {
-     "2023": 0.10959325684381027,
-     "2024": -0.1260905548553647,
-     "2025": 0.10461546530521626,
-     "2026": 0.0657191676136597
-    },
-    "pooled": {
-     "30": 2.5766021320547168,
-     "60": 2.0891435851910867,
-     "90": 1.829036492294358,
-     "240": 1.4017771639605068
-    },
-    "by_group": {
-     "2023": {
-      "30": 2.858980351297298,
-      "60": 2.176805221341596,
-      "90": 1.8005454633426496,
-      "240": 1.3950072486733809
-     },
-     "2024": {
-      "30": 2.3208222052518557,
-      "60": 1.9696981399412963,
-      "90": 1.5984122661302524,
-      "240": 1.3177837479921726
-     },
-     "2025": {
-      "30": 2.600153048291394,
-      "60": 2.208422530891197,
-      "90": 2.020381995995953,
-      "240": 1.4132742778940581
-     },
-     "2026": {
-      "30": 2.493039688197306,
-      "60": 2.0086319065808165,
-      "90": 1.9492392481029512,
-      "240": 1.4924408252159334
-     }
-    }
+    "too_few_events": [],
+    "superseded_by": "Aftershock clock replaces fixed Simmer Mode timers"
    }
   },
   {

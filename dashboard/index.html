@@ -42,7 +42,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th{font-weight:600;text-align:left;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--line);padding:6px 8px 6px 0}
 td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0;vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.st{font-weight:600;white-space:nowrap}.st.PASS{color:var(--mintink);background:var(--mint);padding:1px 6px}.st.FAIL{color:var(--red)}.st.BLOCKED{color:var(--amber)}
+.st{font-weight:600;white-space:nowrap}.st.PASS{color:var(--mintink);background:var(--mint);padding:1px 6px}.st.FAIL{color:var(--red)}.st.BLOCKED{color:var(--amber)}.st.SUPERSEDED{color:var(--ink2);text-decoration:line-through}
 .scroll{overflow-x:auto}
 label{display:block;font-size:14px;color:var(--ink2);margin:10px 0 4px}
 input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink2);padding:9px 10px;width:100%;min-height:44px}
@@ -209,8 +209,8 @@ const roC = new ResizeObserver(drawC); roC.observe($('cfig'));
 const ev = gt => {
   const e = gt.evidence || {};
   if (e.held_out) return `held out: precision ${pct(e.held_out.precision)} vs base ${pct(e.held_out.base_rate)} on ${e.held_out.signal_weeks} signal weeks`;
-  if (e.outside_band) return `exponent outside band for ${e.outside_band.join(', ')}`;
-  if (e.largest_deviation_by_group) return 'largest yearly deviation ' + Object.entries(e.largest_deviation_by_group).map(([k, x]) => `${k} ${x > 0 ? '+' : ''}${pct(x)}`).join(', ') + ' (limit ±20%); needs sign-off';
+  if (e.outside_band) return `exponent outside band for ${e.outside_band.join(', ')}` + (e.superseded_by ? '; replaced by the measured-activity test above' : '');
+  if (e.largest_deviation_by_group) return 'largest yearly deviation ' + Object.entries(e.largest_deviation_by_group).map(([k, x]) => `${k} ${x > 0 ? '+' : ''}${pct(x)}`).join(', ') + ' (limit ±20%)' + (e.signed_off ? `; signed off by ${e.signed_off.by}, ${e.signed_off.date}` : '; needs sign-off');
   if (e.har_log) { const m = D.volatility.models; return `out of sample from 2023: R² in logs ${m.har_log.r2_log.toFixed(2)} vs ${m.trailing_30d_std.r2_log.toFixed(2)} for a 30-day std; QLIKE ${e.har_log.qlike.toFixed(2)} vs ${e.trailing_30d_std.qlike.toFixed(2)}`; }
   if (e.floor) return `calm-week 2x breaches ${pct(e.no_floor.calm_breach_2x)} → ${pct(e.floor.calm_breach_2x)}`;
   return e.reason || e.needs || '';

@@ -18,7 +18,7 @@ Price 48,123.22 · -50% from the one-year high
 | Aftershock intensity n | 0.86 | the pile is still avalanching |
 | Aftershock clock | 1.0x normal activity, 7967 min after the last shock | no fresh shock |
 
-Gates: LPPLS FAIL; aftershock clock FAIL.
+Gates: LPPLS FAIL; aftershock clock PASS.
 
 A risk dial, not a direction signal. Not financial advice.
 
@@ -39,6 +39,6 @@ Price 7,405.98 · -4% from the one-year high
 | Run-up check | 0 of 3 (two-year +23%) | 0 of 3 danger signs |
 | Super-exponential, 36 periods | t = -0.5 | straight |
 
-Gates: LPPLS FAIL; aftershock clock FAIL.
+Gates: LPPLS FAIL; aftershock clock PASS.
 
 A risk dial, not a direction signal. Not financial advice.

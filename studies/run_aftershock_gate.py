@@ -45,7 +45,7 @@ def main():
            "clock_table": clock.table(),
            "minutes_until_activity": {str(l): clock.minutes_until(l) for l in (3.0, 2.0, 1.5, 1.25)},
            "by_year": by_year, "by_year_fit_2_to_360": by_year_short, "by_kind": by_kind,
-           "by_kind_detail": by_kind_detail, "gate": gate, "gate_proposed_amendment": gate_amended,
+           "by_kind_detail": by_kind_detail, "gate": gate_amended, "gate_omori_exponent": gate,
            "activity_by_year": yr_act, "activity_pooled": pooled_act,
            "empirical_clock": {"table": emp.table_for_js(),
                                "minutes_until_activity": {str(l): emp.minutes_until(l) for l in (3.0, 2.0, 1.5, 1.25)}},

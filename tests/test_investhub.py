@@ -231,9 +231,11 @@ def test_card_builds_and_dial_is_a_known_position():
 
 def test_gates():
     ok = {"2023": {"p": 0.9}, "2024": {"p": 1.0}}
-    assert gates.omori_gate(ok, {"scheduled": {"p": 0.95}, "unscheduled": {"p": 0.9}})["status"] == "PASS"
-    assert gates.omori_gate({**ok, "2025": {"p": 0.6}}, {"x": {"p": 0.9}})["status"] == "FAIL"
-    assert gates.omori_gate(ok, {"scheduled": {"p": None}})["status"] == "INCOMPLETE"
+    res = lambda *a: gates.omori_gate(*a)["evidence"]["result"]
+    assert res(ok, {"scheduled": {"p": 0.95}, "unscheduled": {"p": 0.9}}) == "PASS"
+    assert res({**ok, "2025": {"p": 0.6}}, {"x": {"p": 0.9}}) == "FAIL"
+    assert res(ok, {"scheduled": {"p": None}}) == "INCOMPLETE"
+    assert gates.omori_gate(ok, {"x": {"p": 0.9}})["status"] == "SUPERSEDED"
     assert gates.runup_jse_gate()["status"] == "BLOCKED"
     pooled = {"30": 2.5, "60": 2.0}
     assert gates.omori_activity_gate({"2024": {"30": 2.6, "60": 2.1}}, pooled)["status"] == "PASS"
