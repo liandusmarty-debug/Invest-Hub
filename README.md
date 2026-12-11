@@ -20,12 +20,27 @@ python3 -m investhub gates            # print every gate verdict
 python3 -m investhub card GFI.csv --name "Gold Fields" --stock   # card for any daily price CSV
 python3 -m investhub clock 45         # activity left 45 minutes after a BTC shock
 pytest tests                          # 27 Python tests
-cd js && npm test                     # JavaScript module tests (Node 18+)
+cd js && npm test                     # 13 JavaScript tests (Node 18+)
 ```
 
 Open `dashboard/index.html` in a browser for the risk desk. It reads `dashboard/data.js`, which `refresh` writes.
 
 `card` accepts Yahoo Finance downloads, Bloomberg exports and Sharenet CSVs (it detects day-first dates); it needs at least 300 rows.
+
+## Simmer Mode
+
+`js/simmerMode.js` replaces Simmer Mode's fixed sit-out timers with the aftershock clock (gate signed off 11 Dec 2026):
+
+```js
+import { createSimmerClock, legacyLevels } from './simmerMode.js';
+const simmer = createSimmerClock({ table: INVESTHUB.clock.table, omori: INVESTHUB.clock.omori, maxActivity: 2 });
+simmer.onBar(candle.closeTime, candle.close);          // every closed 1-minute candle
+if (simmer.canTrade(Date.now())) { /* existing entry logic */ }
+simmer.recordShock({ time: fomcTime, kind: 'fomc' });  // scheduled news
+simmer.setThreshold(legacyLevels(simmer.clock)[30]);   // same wait as the old 30-minute timer
+```
+
+`simmer.status(now).label` gives the line to show, and `simmer.journal(now, decision)` gives a row for the paper journal. The clock decides when Simmer Mode may trade, not whether a trade has an edge.
 
 ## Data
 
@@ -59,7 +74,7 @@ Each script prints its usage in its header. Outputs go to `results/`, charts to 
 
 ```
 investhub/   the package (one module per plan item; see the kit table in the plan, section 11)
-js/          browser modules for the terminal: aftershockClock, sizing, fatTail, littleBigShort
+js/          browser modules for the terminal: aftershockClock, simmerMode, sizing, fatTail, littleBigShort
 studies/     research scripts that produce results/ and assets/
 tests/       pytest suite and the JS fixture builder
 results/     JSON and CSV outputs; investhub_state.json holds the latest state

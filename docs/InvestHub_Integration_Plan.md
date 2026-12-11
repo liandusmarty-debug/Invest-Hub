@@ -531,7 +531,7 @@ Version 2 merges the duplicate Simmer Mode and Little Big Short rows and adds a 
 
 | Project | Hook | What changes | Why it's worth it | Status, 11 Dec |
 |---|---|---|---|---|
-| **Simmer Mode** | Aftershock clock | Swap the fixed 15/30/60/90-minute sit-outs for "wait until expected activity is below X"; show the level left live, with n beside it as a label | Turns guesswork into a measured trade-off between missing the move and trading in chaos | `js/aftershockClock.js` built and tested; **gate passed and signed off 11 Dec**, so it replaces the fixed timers. Simmer Mode's trades stay on paper until Simmer Mode itself shows an edge. Stretching the wait by n was tested and dropped |
+| **Simmer Mode** | Aftershock clock | Swap the fixed 15/30/60/90-minute sit-outs for "wait until expected activity is below X"; show the level left live, with n beside it as a label | Turns guesswork into a measured trade-off between missing the move and trading in chaos | `js/aftershockClock.js` built and tested; **gate passed and signed off 11 Dec**, so it replaces the fixed timers. `js/simmerMode.js` is the drop-in: feed it 1-minute closes, ask `canTrade()`; it detects shocks, takes scheduled news by hand, maps each old timer to its activity level (15 min = 3.3×, 30 = 2.8×, 60 = 2.2×, 90 = 1.8×) and writes journal rows. Hooking it into the Simmer Mode file is the last step. Simmer Mode's trades stay on paper until Simmer Mode itself shows an edge. Stretching the wait by n was tested and dropped |
 | **BTC detector (V8.8 / V8.9)** | Criticality card as a regime gate | Gate or down-weight signals when a bubble gauge is high or an aftershock is fresh | The determinism framework says edges are regime-conditional; this gives the regime a measurement | `investhub/regime.py` tags every day with no look-ahead; waiting on the V8.x trade log |
 | **No-gap candles** | Same regime tags | Test whether the 2025–26 small-gap signal lives in particular regimes | Explains why it vanished in 2023–24 instead of guessing | Tags ready (`results/btc_regimes.csv`); waiting on the trades |
 | **Greeks Desk** | Fat-tail pricing panel | Price the same option under Black-Scholes, a Student-t, Merton jumps and BTC's own history; show the gap as the tail premium | Shows when the market pays more, or less, for tails than history justifies | `investhub/pricing.py` and `js/fatTail.js` built. Deribit DVOL and skew still blocked (not reachable) |
@@ -591,7 +591,7 @@ Your Money Roadmap gives Phuza Buddy first claim on your time from mid-January, 
 |---|---|---|
 | Done (11 Dec) | Package, JS modules, cards, dashboard, all gates run; forecaster and volatility floor ready for the sizing module | Passed |
 | This week | Log the Fed paper call; send the watchlist, Gold Fields and JSE CSVs (clock gate signed off 11 Dec) | None |
-| Rest of December | Wire `js/aftershockClock.js` into Simmer Mode in place of the fixed timers, and `js/sizing.js` into the terminal; trades stay on paper until Simmer Mode shows an edge; export the V8.x trade log for regime tagging | Clock and sizing gates passed |
+| Rest of December | Hook `js/simmerMode.js` into the Simmer Mode file in place of the fixed timers (module built 11 Dec), and `js/sizing.js` into the terminal; trades stay on paper until Simmer Mode shows an edge; export the V8.x trade log for regime tagging | Clock and sizing gates passed |
 | January (one block a week) | Regime hit rates on V8.x and no-gap trades; the JSE run-up gate; keep LPPLS on the card as description | JSE gate |
 | February onward | Fat-tail panel in the Greeks Desk UI; Little Big Short UI on the engine; IBM hardware run; Brokerage card for a JSE gold miner; first positioning feed | Each ships IFF its own test passes |
 
@@ -635,7 +635,7 @@ The zip that comes with this file is the whole InvestHub project, minus the larg
 | `README.md` | Setup, the commands and the layout |
 | `investhub/` | The package: `tails`, `lppls`, `gauges` (criticality), `data` (loaders for Bitstamp, Yahoo, Bloomberg and Sharenet CSVs), `aftershock`, `hawkes`, `volatility`, `sizing`, `pricing`, `scorecard`, `regime`, `card`, `sandpile`, `game`, `quantum`, `gates`, `pipeline` |
 | `python3 -m investhub` | `refresh` (all cards, gates and dashboard data), `gates`, `card <csv> [--name] [--stock]`, `clock <minutes>` |
-| `js/` | `aftershockClock.js`, `sizing.js`, `fatTail.js`, `littleBigShort.js` with tests (`npm test`) and fixtures generated from Python |
+| `js/` | `aftershockClock.js`, `simmerMode.js` (the Simmer Mode drop-in), `sizing.js`, `fatTail.js`, `littleBigShort.js` with tests (`npm test`) and fixtures generated from Python |
 | `studies/` | The version 1 scripts (prep, BTC study, Omori, S&P 500, log-normal, sandpile, fragility, charts) plus `run_aftershock_gate.py`, `run_volatility.py`, `run_desk_tools.py` and `make_charts3.py` |
 | `tests/` | 27 Python tests (`pytest tests`) and the fixture builder for the JavaScript tests |
 | `results/` | JSON and CSV outputs, including `investhub_state.json` (everything the dashboard shows) and `cards.md` |
