@@ -29,7 +29,7 @@ Open `dashboard/index.html` in a browser for the risk desk. It reads `dashboard/
 
 ## Data
 
-`data/` is not in the zip because the minute files are large. Rebuild it from the public Bitstamp minute data (github.com/ff137/bitstamp-btcusd-minute-data):
+The zip includes the daily CSVs in `data/` but not the 1-minute files (`data/*.npz`), which are large. Rebuild them from the public Bitstamp minute data (github.com/ff137/bitstamp-btcusd-minute-data):
 
 ```bash
 python3 -I studies/prep_btc.py <historical.csv.gz> <updates.csv> data
